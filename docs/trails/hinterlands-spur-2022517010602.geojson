@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "hinterlands-spur-2022517010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022517010602", "TRAIL_NAME": "HINTERLANDS SPUR", "TRAIL_NO": "97547", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0133, "GIS_MILES": 0.013, "BMP": 0.0, "EMP": 0.0133, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.842931, 43.804892 ], [ -71.842895, 43.804887 ], [ -71.842871, 43.804889 ], [ -71.842863, 43.804902 ], [ -71.842848, 43.804909 ], [ -71.842819, 43.804909 ], [ -71.842795, 43.8049 ], [ -71.842752, 43.804894 ], [ -71.842719, 43.804902 ], [ -71.842686, 43.804906 ] ] } }
+]
+}

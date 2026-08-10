@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "kettles-path-5282_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5282.007961", "TRAIL_NAME": "KETTLES PATH", "TRAIL_NO": "32193", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.9, "GIS_MILES": 0.01, "BMP": 0.0, "EMP": 0.9, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.498999, 43.970013 ], [ -71.498995, 43.970143 ] ] } }
+]
+}

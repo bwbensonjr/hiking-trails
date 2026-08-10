@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "old-state-spur-snomo-1626010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1626010566", "TRAIL_NAME": "OLD STATE SPUR SNOMO", "TRAIL_NO": "95468", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.0642, "GIS_MILES": 0.067, "BMP": 0.0, "EMP": 0.0642, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -70.860571, 44.2775 ], [ -70.860607, 44.277444 ], [ -70.860659, 44.277327 ], [ -70.86073, 44.277064 ], [ -70.860812, 44.276887 ], [ -70.860872, 44.276763 ], [ -70.86099, 44.276628 ] ] } }
+]
+}

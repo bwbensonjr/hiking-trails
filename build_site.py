@@ -1,0 +1,659 @@
+"""Build the GitHub Pages site: one GeoJSON per trail plus a browsable index.
+
+Writes docs/index.html and docs/trails/*.geojson. Point GitHub Pages at the
+docs/ folder on main to publish.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import math
+from datetime import date
+from pathlib import Path
+
+import trails as T
+
+DOCS = Path("docs")
+
+# Aggressive for a thumbnail overview: about 90 m of positional slack.
+HERO_SIMPLIFY = 0.001
+HERO_WIDTH = 720
+
+# The NH/ME line runs near this longitude through Evans Notch. Approximate, and
+# only used to count the crossover trails for the footer note; it is not a
+# state clip and nothing is filtered by it.
+ME_LONGITUDE = -70.98
+
+# Column set for the index table. (key, header, css class, numeric?)
+COLUMNS = [
+    ("name", "Trail", "col-name", False),
+    ("no", "No.", "col-no", False),
+    ("miles", "Miles", "col-miles", True),
+    ("type", "Type", "col-type", False),
+    ("klass", "Class", "col-class", True),
+    ("surface", "Surface", "col-surface", False),
+    ("grade", "Grade", "col-grade", False),
+    ("district", "District", "col-district", False),
+    ("size", "GeoJSON", "col-size", True),
+]
+
+
+def hero_svg(trails):
+    """Draw every trail as one polyline, USGS-thumbnail style.
+
+    Returns (markup, vertex_count). Longitude is scaled by cos(lat) so the
+    network keeps its true proportions instead of squashing toward the pole.
+    """
+    minx, miny, maxx, maxy = trails.total_bounds
+    kx = math.cos(math.radians((miny + maxy) / 2))
+    span_x = (maxx - minx) * kx
+    span_y = maxy - miny
+    scale = HERO_WIDTH / span_x
+    height = round(span_y * scale)
+
+    def project(x, y):
+        return ((x - minx) * kx * scale, (maxy - y) * scale)
+
+    paths, n_vert = [], 0
+    for _, row in trails.iterrows():
+        geom = row.geometry.simplify(HERO_SIMPLIFY, preserve_topology=False)
+        parts = geom.geoms if geom.geom_type == "MultiLineString" else [geom]
+        d = []
+        for part in parts:
+            pts = [project(x, y) for x, y in part.coords]
+            if len(pts) < 2:
+                continue
+            n_vert += len(pts)
+            d.append("M" + " ".join(f"{px:.0f} {py:.0f}" for px, py in pts))
+        if d:
+            paths.append(
+                f'<path id="t{html.escape(str(row["TRAIL_CN"]))}" d="{"".join(d)}"/>'
+            )
+    markup = (
+        f'<svg class="hero-map" viewBox="0 0 {HERO_WIDTH} {height}" '
+        f'role="img" aria-label="All {len(trails)} mapped trails in the White '
+        f'Mountain National Forest" fill="none">{"".join(paths)}</svg>'
+    )
+    return markup, n_vert
+
+
+def _text(value):
+    if value is None or value != value or value == "":
+        return "—"
+    return html.escape(str(value))
+
+
+def table_html(rows):
+    head = "".join(
+        f'<th scope="col" class="{cls}" aria-sort="none">'
+        f'<button type="button" data-key="{key}"'
+        f'{" data-numeric" if num else ""}>{label}'
+        f'<span class="arrow" aria-hidden="true"></span></button></th>'
+        for key, label, cls, num in COLUMNS
+    )
+    body = []
+    for r in rows:
+        gaps = (
+            f'<span class="gaps" title="Published linework has '
+            f'{r["parts"]} disconnected pieces">gaps</span>'
+            if r["parts"] > 1
+            else ""
+        )
+        body.append(
+            f'<tr data-cn="{html.escape(r["cn"])}" '
+            f'data-search="{html.escape((r["name"] + " " + str(r["no"])).lower())}" '
+            f'data-type="{html.escape(r["type"])}" '
+            f'data-district="{html.escape(r["district"])}">'
+            f'<td class="col-name"><a href="trails/{html.escape(r["file"])}">'
+            f'{_text(r["name"])}</a>{gaps}</td>'
+            f'<td class="col-no">{_text(r["no"])}</td>'
+            f'<td class="col-miles" data-miles="{r["miles"]:.4f}">'
+            f'<span class="mi">{r["miles"]:.2f}</span>'
+            f'<span class="len" style="width:{r["bar"]:.1f}%"></span></td>'
+            f'<td class="col-type">{_text(r["type"].title())}</td>'
+            f'<td class="col-class" data-klass="{r["klass"] or 0}">'
+            f'{_text(r["klass"] or None)}</td>'
+            f'<td class="col-surface">{_text(r["surface"])}</td>'
+            f'<td class="col-grade">{_text(r["grade"])}</td>'
+            f'<td class="col-district">{_text(r["district"])}</td>'
+            f'<td class="col-size" data-size="{r["size"]}">'
+            f'{r["size"] / 1024:.1f}<span class="unit">KB</span></td>'
+            f"</tr>"
+        )
+    return (
+        f'<div class="table-wrap"><table id="trails"><thead><tr>{head}</tr></thead>'
+        f'<tbody>{"".join(body)}</tbody></table></div>'
+    )
+
+
+def collect_rows(trails, sizes):
+    longest = max(float(t) for t in trails["SEGMENT_LE"]) or 1.0
+    rows = []
+    for i in range(len(trails)):
+        t = trails.iloc[i]
+        miles = float(t["SEGMENT_LE"])
+        rows.append({
+            "cn": str(t["TRAIL_CN"]),
+            "name": str(t["TRAIL_NAME"]),
+            "no": t["TRAIL_NO"],
+            "miles": miles,
+            "bar": 100.0 * miles / longest,
+            "type": str(t["TRAIL_TYPE"] or ""),
+            "klass": t["TRAIL_CLAS"],
+            "surface": t["TRAIL_SURF"],
+            "grade": t["TYPICAL_TR"],
+            "district": str(t["MANAGING_O"] or ""),
+            "parts": T.n_parts(t.geometry),
+            "file": T.trail_filename(t),
+            "size": sizes[i][1],
+        })
+    return rows
+
+
+def options(rows, key):
+    return "".join(
+        f'<option value="{html.escape(v)}">{html.escape(v.title())}</option>'
+        for v in sorted({r[key] for r in rows if r[key]})
+    )
+
+
+def count_maine(trails):
+    """Trails reaching east of the state line, for the scope note. Approximate."""
+    return int((trails.geometry.bounds["maxx"] > ME_LONGITUDE).sum())
+
+
+def render_page(trails, rows, hero, hero_verts):
+    n_maine = count_maine(trails)
+    total_mi = sum(r["miles"] for r in rows)
+    total_kb = sum(r["size"] for r in rows) / 1024
+    multi = sum(1 for r in rows if r["parts"] > 1)
+    css = (DOCS / "style.css").name
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Hampshire and Maine National Forest Trails</title>
+<meta name="description" content="All {len(rows)} National Forest System trails in
+New Hampshire and Maine, the whole White Mountain National Forest, each as a
+downloadable GeoJSON line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{css}">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-text">
+    <p class="eyebrow">USDA Forest Service &middot; White Mountain National Forest</p>
+    <h1>New Hampshire and Maine<br>National Forest Trails</h1>
+    <p class="lede">The White Mountain is the only national forest in either
+    state. Every mapped trail in it, stitched from its milepost spans into one
+    line and published as GeoJSON.</p>
+    <dl class="facts">
+      <div><dt>Trails</dt><dd>{len(rows)}</dd></div>
+      <div><dt>Miles</dt><dd>{total_mi:,.0f}</dd></div>
+      <div><dt>Vertices</dt><dd>{sum(T.n_vertices(g) for g in trails.geometry):,}</dd></div>
+      <div><dt>GeoJSON</dt><dd>{total_kb / 1024:.1f} MB</dd></div>
+    </dl>
+  </div>
+  <figure class="masthead-map">
+    {hero}
+    <figcaption>All {len(rows)} trails, simplified to {hero_verts:,} vertices.
+    <span class="hint">Hover a row to find it here.</span></figcaption>
+  </figure>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="field field-search">
+      <label for="q">Search trails</label>
+      <input type="search" id="q" placeholder="Name or trail number"
+             autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="type">Type</label>
+      <select id="type"><option value="">All</option>{options(rows, "type")}</select>
+    </div>
+    <div class="field">
+      <label for="district">District</label>
+      <select id="district"><option value="">All</option>{options(rows, "district")}</select>
+    </div>
+    <p class="tally" role="status" aria-live="polite">
+      <span id="shown">{len(rows)}</span> of {len(rows)} trails</p>
+  </div>
+
+  {table_html(rows)}
+  <p class="empty" hidden>No trail matches that search.</p>
+</main>
+
+<footer>
+  <p><strong>Source.</strong> <a
+  href="https://data.fs.usda.gov/geodata/edw/datasets.php">USDA Forest Service
+  EDW</a>, <code>Trans_Trail_NFS_Publish</code>, published 2026-06-28. Built
+  {date.today():%Y-%m-%d} from <code>ADMIN_ORG LIKE '0922%'</code>.</p>
+  <p><strong>Scope.</strong> The White Mountain is the only national forest in
+  New Hampshire, so this is every National Forest System trail in the state,
+  plus roughly {n_maine} that cross into western Maine around Evans Notch.
+  Those are kept, not clipped out. Trails on
+  non-forest land are not in this source: Monadnock, Cardigan, Mount Major and
+  Lonesome Lake are all absent.</p>
+  <p><strong>Miles</strong> is the summed <code>SEGMENT_LENGTH</code> of a trail's
+  spans, the Forest Service's own measure, not the GIS length.
+  <strong>District</strong> is the raw <code>MANAGING_ORG</code> code; the source
+  metadata does not publish district names.
+  <strong>Gaps</strong> marks the {multi} trails whose published linework is in
+  disconnected pieces, so they arrive as a MultiLineString.</p>
+  <p>Coordinates are WGS84 at 6 decimal places, about 11&nbsp;cm. Trails with no
+  linework in the source are absent.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
+"""
+
+
+STYLE = """/* USGS quadrangle: woodland tint, contour sienna, trail symbology. */
+:root {
+  --woodland: #e7eedd;
+  --woodland-deep: #d7e3c6;
+  --sheet: #fcfcf8;
+  --contour: #9c5f28;
+  --spruce: #1e3a2c;
+  --water: #47788f;
+  --ink: #2b312a;
+  --muted: #6a7364;
+  --rule: #c2cfb1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--woodland);
+  color: var(--ink);
+  font: 400 16px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--contour); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--spruce); }
+:focus-visible { outline: 2px solid var(--contour); outline-offset: 2px; }
+
+/* --- masthead ------------------------------------------------------------ */
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.84fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 1.5rem;
+}
+.eyebrow {
+  margin: 0 0 1rem;
+  font: 500 0.7rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  margin: 0;
+  /* Sized so "NEW HAMPSHIRE AND MAINE" holds one line at every width; the
+     lower bound is what keeps "MAINE" from orphaning on a 375px screen. */
+  font: 700 clamp(1.65rem, 4vw, 3.05rem)/1.0 "Archivo Narrow", sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--spruce);
+}
+.lede { max-width: 34ch; margin: 1rem 0 0; color: var(--muted); }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 4vw, 2.5rem);
+  margin: 1.75rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.facts dt {
+  font: 500 0.68rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0.3rem 0 0;
+  font: 500 1.5rem/1 "Archivo Narrow", sans-serif;
+  color: var(--spruce);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The hero is the data: every trail line in the forest. */
+.masthead-map { margin: 0; }
+.hero-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  overflow: visible;
+}
+.hero-map path {
+  stroke: var(--spruce);
+  stroke-width: 1.1;
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
+  transition: stroke 120ms, stroke-width 120ms, stroke-opacity 120ms;
+}
+.hero-map path.on {
+  stroke: var(--contour);
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+.masthead-map figcaption {
+  margin-top: 0.85rem;
+  font: 400 0.72rem/1.45 "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+
+/* --- controls ------------------------------------------------------------ */
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  border-top: 2px solid var(--spruce);
+  border-bottom: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  background: var(--woodland);
+  z-index: 2;
+}
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field-search { flex: 1 1 15rem; }
+.field label {
+  font: 500 0.68rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+input[type="search"], select {
+  font: 400 0.95rem/1 "IBM Plex Sans", sans-serif;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.55rem 0.6rem;
+  min-height: 2.5rem;
+}
+input[type="search"] { width: 100%; }
+.tally {
+  margin: 0 0 0 auto;
+  font: 500 0.78rem/1 "IBM Plex Mono", monospace;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#shown { color: var(--spruce); }
+
+/* --- table --------------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  position: sticky;
+  top: 5.1rem;
+  background: var(--woodland);
+  padding: 0;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  z-index: 1;
+}
+thead button {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.7rem 0.5rem;
+  font: 500 0.68rem/1.2 "IBM Plex Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+thead button:hover { color: var(--spruce); }
+.arrow::after { content: ""; }
+[aria-sort="ascending"] .arrow::after { content: "\\2191"; }
+[aria-sort="descending"] .arrow::after { content: "\\2193"; }
+[aria-sort]:not([aria-sort="none"]) button { color: var(--spruce); }
+
+tbody tr { border-bottom: 1px solid #dde6d1; }
+tbody tr:nth-child(even) { background: #eff4e8; }
+tbody tr:hover, tbody tr:focus-within { background: var(--woodland-deep); }
+td { padding: 0.5rem; vertical-align: baseline; }
+.col-name a { font-weight: 500; }
+.col-no, .col-class, .col-size { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; }
+.col-class, .col-size, .col-miles { text-align: right; }
+/* Numeric headers align with their digits. */
+.col-class button, .col-size button, .col-miles button { justify-content: flex-end; }
+
+/* Width hints so Surface stops crowding out Grade and District. */
+.col-name { width: 25%; }
+.col-no { width: 8%; }
+.col-miles { width: 12%; min-width: 7rem; }
+.col-type { width: 7%; }
+.col-class { width: 6%; }
+.col-surface { width: 17%; }
+.col-grade { width: 9%; white-space: nowrap; }
+.col-district { width: 9%; }
+.col-size { width: 7%; white-space: nowrap; }
+.mi {
+  display: block;
+  font: 500 0.9rem/1.2 "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--spruce);
+}
+/* Length as topo trail symbology: dashed for foot, dash-dot for snow. */
+.len { display: block; height: 2px; margin-top: 0.2rem; margin-left: auto; min-width: 3px; }
+[data-type="TERRA"] .len {
+  background: repeating-linear-gradient(90deg, var(--spruce) 0 6px, transparent 6px 10px);
+}
+[data-type="SNOW"] .len {
+  background: repeating-linear-gradient(90deg, var(--water) 0 7px, transparent 7px 10px,
+              var(--water) 10px 12px, transparent 12px 15px);
+}
+.col-type, .col-surface, .col-grade, .col-district { color: var(--muted); font-size: 0.88rem; }
+.col-district { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; }
+.unit { color: var(--muted); font-size: 0.72rem; margin-left: 0.15em; }
+.gaps {
+  margin-left: 0.5em;
+  padding: 0.1em 0.35em;
+  font: 500 0.62rem/1.4 "IBM Plex Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--contour);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.empty { padding: 2.5rem 0.5rem; color: var(--muted); text-align: center; }
+
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+footer p { max-width: 78ch; }
+footer strong { color: var(--spruce); font-weight: 500; }
+code { font: 400 0.92em "IBM Plex Mono", monospace; }
+
+@media (max-width: 900px) {
+  /* Title first on narrow screens; the map is atmosphere, not the lead. */
+  .masthead { grid-template-columns: 1fr; }
+  .hero-map { max-height: 34vh; margin-inline: auto; width: auto; max-width: 100%; }
+  .masthead-map { margin-top: 0.5rem; }
+  thead th { top: 7.4rem; }
+}
+@media (hover: none) {
+  .hint { display: none; }
+}
+@media (max-width: 780px) {
+  /* All nine columns stop fitting here, not at 700 -- below that the page
+     itself scrolls sideways. */
+  .col-surface, .col-grade, .col-district, .col-class { display: none; }
+  .tally { margin-left: 0; }
+  /* Sticky needs the viewport as its scroll container, so drop it before the
+     table gets an overflow wrapper. */
+  .controls { position: static; }
+  thead th { position: static; }
+  .table-wrap { overflow-x: auto; }
+  td, thead button { padding: 0.45rem 0.35rem; }
+  .col-name { width: auto; }
+  .col-miles { min-width: 4.25rem; }
+}
+@media (max-width: 560px) {
+  .col-no { display: none; }
+}
+@media (max-width: 360px) {
+  /* Below this the title's first line orphans "MAINE" onto its own row. */
+  h1 { font-size: 1.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-map path { transition: none; }
+}
+"""
+
+
+APP_JS = """// Progressive enhancement: the table is already complete in the HTML.
+const table = document.getElementById("trails");
+const tbody = table.tBodies[0];
+const rows = [...tbody.rows];
+const q = document.getElementById("q");
+const typeSel = document.getElementById("type");
+const districtSel = document.getElementById("district");
+const shown = document.getElementById("shown");
+const empty = document.querySelector(".empty");
+
+function apply() {
+  const term = q.value.trim().toLowerCase();
+  const type = typeSel.value;
+  const district = districtSel.value;
+  let n = 0;
+  for (const row of rows) {
+    const hit =
+      (!term || row.dataset.search.includes(term)) &&
+      (!type || row.dataset.type === type) &&
+      (!district || row.dataset.district === district);
+    row.hidden = !hit;
+    if (hit) n++;
+  }
+  shown.textContent = n;
+  empty.hidden = n > 0;
+}
+
+const keyFor = {
+  // The link text only, so the "gaps" badge stays out of the sort key.
+  name: (r) => r.cells[0].querySelector("a").textContent.trim().toLowerCase(),
+  no: (r) => r.cells[1].textContent.trim(),
+  miles: (r) => parseFloat(r.cells[2].dataset.miles),
+  type: (r) => r.cells[3].textContent.trim(),
+  klass: (r) => parseInt(r.cells[4].dataset.klass, 10),
+  surface: (r) => r.cells[5].textContent.trim(),
+  grade: (r) => r.cells[6].textContent.trim(),
+  district: (r) => r.cells[7].textContent.trim(),
+  size: (r) => parseInt(r.cells[8].dataset.size, 10),
+};
+
+let sortKey = null;
+let dir = 1;
+
+function sortBy(key, th) {
+  dir = sortKey === key ? -dir : 1;
+  sortKey = key;
+  for (const other of table.tHead.rows[0].cells) other.setAttribute("aria-sort", "none");
+  th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
+  const get = keyFor[key];
+  const sorted = [...rows].sort((a, b) => {
+    const x = get(a);
+    const y = get(b);
+    if (x === y) return 0;
+    // Missing values sort last regardless of direction.
+    const xMissing = x === "\\u2014" || Number.isNaN(x);
+    const yMissing = y === "\\u2014" || Number.isNaN(y);
+    if (xMissing !== yMissing) return xMissing ? 1 : -1;
+    return (x > y ? 1 : -1) * dir;
+  });
+  tbody.append(...sorted);
+}
+
+for (const th of table.tHead.rows[0].cells) {
+  th.querySelector("button").addEventListener("click", () =>
+    sortBy(th.querySelector("button").dataset.key, th)
+  );
+}
+
+q.addEventListener("input", apply);
+typeSel.addEventListener("change", apply);
+districtSel.addEventListener("change", apply);
+
+// Link the table back to the hero map.
+let lit = null;
+function light(cn) {
+  if (lit) lit.classList.remove("on");
+  lit = cn && document.getElementById("t" + cn);
+  if (lit) lit.classList.add("on");
+}
+tbody.addEventListener("pointerover", (e) => {
+  const row = e.target.closest("tr");
+  if (row) light(row.dataset.cn);
+});
+tbody.addEventListener("focusin", (e) => {
+  const row = e.target.closest("tr");
+  if (row) light(row.dataset.cn);
+});
+tbody.addEventListener("pointerleave", () => light(null));
+"""
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--shp", type=Path, default=T.SHP)
+    p.add_argument("--org", default=T.WMNF_ORG)
+    p.add_argument("--docs", type=Path, default=DOCS)
+    p.add_argument("--precision", type=int, default=6)
+    p.add_argument("--limit", type=int,
+                   help="build only the first N trails, for quick visual checks")
+    args = p.parse_args()
+
+    spans = T.read_forest(args.shp, args.org)
+    trails, tally = T.one_row_per_trail(spans)
+    trails = trails.sort_values("TRAIL_NAME", kind="stable").reset_index(drop=True)
+    if args.limit:
+        trails = trails.head(args.limit).copy()
+    print(f"trails: {len(trails)}  (multi-part: {tally['disjoint']})")
+
+    sizes = T.write_per_trail(trails, args.docs / "trails", args.precision)
+    print(f"wrote {len(sizes)} GeoJSON files to {args.docs / 'trails'}")
+
+    hero, hero_verts = hero_svg(trails)
+    print(f"hero map: {hero_verts:,} vertices, {len(hero) / 1024:.1f} KB of SVG")
+
+    rows = collect_rows(trails, sizes)
+    args.docs.mkdir(parents=True, exist_ok=True)
+    # Serve the files as-is instead of running 700 of them through Jekyll.
+    (args.docs / ".nojekyll").write_text("")
+    (args.docs / "style.css").write_text(STYLE)
+    (args.docs / "app.js").write_text(APP_JS)
+    page = render_page(trails, rows, hero, hero_verts)
+    (args.docs / "index.html").write_text(page)
+    print(f"wrote {args.docs / 'index.html'} ({len(page) / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()

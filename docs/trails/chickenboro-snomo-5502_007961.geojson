@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "chickenboro-snomo-5502_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5502.007961", "TRAIL_NAME": "CHICKENBORO SNOMO", "TRAIL_NO": "97234", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": "SNOW", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 1.4138, "GIS_MILES": 0.026, "BMP": 0.0, "EMP": 1.4138, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.579851, 43.867375 ], [ -71.580158, 43.867332 ], [ -71.580399, 43.867314 ] ] } }
+]
+}

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "wheeler-brook-spur-1372740010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1372740010602", "TRAIL_NAME": "WHEELER BROOK SPUR", "TRAIL_NO": "31888A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "10-12%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0283, "GIS_MILES": 0.03, "BMP": 0.0, "EMP": 0.0283, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -70.935373, 44.3982 ], [ -70.935447, 44.397793 ] ] } }
+]
+}

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "parking-lot-wall-spur-2021957010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2021957010602", "TRAIL_NAME": "PARKING LOT WALL SPUR", "TRAIL_NO": "97511", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0035, "GIS_MILES": 0.003, "BMP": 0.0, "EMP": 0.0035, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.83075, 43.802609 ], [ -71.830714, 43.802615 ], [ -71.830689, 43.802632 ] ] } }
+]
+}

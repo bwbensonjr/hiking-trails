@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "low-s-bald-spot-spur-2159073010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2159073010602", "TRAIL_NAME": "LOW'S BALD SPOT SPUR", "TRAIL_NO": "95409", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.0574, "GIS_MILES": 0.055, "BMP": 0.0, "EMP": 0.0574, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.252219, 44.28311 ], [ -71.25201, 44.283125 ], [ -71.251774, 44.282989 ], [ -71.251445, 44.282966 ], [ -71.251147, 44.283035 ] ] } }
+]
+}

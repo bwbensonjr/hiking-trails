@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "overlook-spur-2022527010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022527010602", "TRAIL_NAME": "OVERLOOK SPUR", "TRAIL_NO": "97556", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0098, "GIS_MILES": 0.01, "BMP": 0.0, "EMP": 0.0098, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.845441, 43.805253 ], [ -71.845448, 43.805226 ], [ -71.845438, 43.805198 ], [ -71.845425, 43.805187 ], [ -71.845407, 43.805144 ], [ -71.84538, 43.805126 ] ] } }
+]
+}

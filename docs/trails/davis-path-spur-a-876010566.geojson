@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "davis-path-spur-a-876010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "876010566", "TRAIL_NAME": "DAVIS PATH SPUR A", "TRAIL_NO": "32358A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.06, "GIS_MILES": 0.057, "BMP": 0.0, "EMP": 0.06, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.309312, 44.214861 ], [ -71.309366, 44.2149 ], [ -71.309405, 44.214947 ], [ -71.309425, 44.21499 ], [ -71.309353, 44.215013 ], [ -71.309284, 44.215035 ], [ -71.309211, 44.215053 ], [ -71.309154, 44.215088 ], [ -71.309102, 44.215114 ], [ -71.309037, 44.215143 ], [ -71.308971, 44.215159 ], [ -71.308906, 44.215137 ], [ -71.308838, 44.215158 ], [ -71.308784, 44.215196 ], [ -71.308714, 44.215218 ], [ -71.308656, 44.215237 ], [ -71.308631, 44.215291 ] ] } }
+]
+}

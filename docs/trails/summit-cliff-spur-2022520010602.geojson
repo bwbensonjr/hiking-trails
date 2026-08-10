@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "summit-cliff-spur-2022520010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022520010602", "TRAIL_NAME": "SUMMIT CLIFF SPUR", "TRAIL_NO": "97551", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0175, "GIS_MILES": 0.018, "BMP": 0.0, "EMP": 0.0175, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.84401, 43.80524 ], [ -71.843982, 43.805271 ], [ -71.843964, 43.805304 ], [ -71.843946, 43.805348 ], [ -71.843919, 43.805371 ], [ -71.843887, 43.805394 ], [ -71.84385, 43.805416 ], [ -71.843801, 43.80543 ] ] } }
+]
+}

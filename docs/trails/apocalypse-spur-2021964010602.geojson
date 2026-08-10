@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "apocalypse-spur-2021964010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2021964010602", "TRAIL_NAME": "APOCALYPSE SPUR", "TRAIL_NO": "97513", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0276, "GIS_MILES": 0.027, "BMP": 0.0, "EMP": 0.0276, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.83202, 43.802034 ], [ -71.832065, 43.802009 ], [ -71.83209, 43.802006 ], [ -71.832115, 43.802013 ], [ -71.832134, 43.802013 ], [ -71.832151, 43.801999 ], [ -71.832181, 43.801987 ], [ -71.832195, 43.801975 ], [ -71.832219, 43.801974 ], [ -71.832264, 43.801975 ], [ -71.832303, 43.801978 ], [ -71.832344, 43.801991 ], [ -71.832363, 43.802004 ], [ -71.832381, 43.802012 ], [ -71.832404, 43.802016 ], [ -71.832426, 43.802021 ], [ -71.832452, 43.802031 ], [ -71.832486, 43.802038 ], [ -71.832514, 43.802048 ] ] } }
+]
+}

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "vader-to-bonsai-connector-2022030010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022030010602", "TRAIL_NAME": "VADER TO BONSAI CONNECTOR", "TRAIL_NO": "97529", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0377, "GIS_MILES": 0.036, "BMP": 0.0, "EMP": 0.0377, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.839937, 43.8028 ], [ -71.839854, 43.802797 ], [ -71.839823, 43.802804 ], [ -71.839805, 43.802814 ], [ -71.83978, 43.802829 ], [ -71.839755, 43.802844 ], [ -71.839727, 43.802855 ], [ -71.839689, 43.802856 ], [ -71.839639, 43.802843 ], [ -71.839596, 43.802843 ], [ -71.839574, 43.802847 ], [ -71.839557, 43.802856 ], [ -71.839521, 43.802865 ], [ -71.839476, 43.802868 ], [ -71.839433, 43.802863 ], [ -71.839395, 43.802843 ], [ -71.839377, 43.802817 ], [ -71.839351, 43.802805 ], [ -71.839314, 43.802797 ], [ -71.839291, 43.802791 ], [ -71.839259, 43.802793 ] ] } }
+]
+}

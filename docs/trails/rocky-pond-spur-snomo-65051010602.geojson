@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "rocky-pond-spur-snomo-65051010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "65051010602", "TRAIL_NAME": "ROCKY POND SPUR SNOMO", "TRAIL_NO": "95476", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.3234, "GIS_MILES": 0.326, "BMP": 0.0, "EMP": 0.3234, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.363428, 44.6018 ], [ -71.362967, 44.601026 ], [ -71.362688, 44.60049 ], [ -71.361828, 44.599622 ], [ -71.360602, 44.599101 ], [ -71.360326, 44.599077 ], [ -71.359149, 44.599598 ] ] } }
+]
+}

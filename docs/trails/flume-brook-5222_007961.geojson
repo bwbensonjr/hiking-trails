@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "flume-brook-5222_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5222.007961", "TRAIL_NAME": "FLUME BROOK", "TRAIL_NO": "32175", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.149, "GIS_MILES": 0.003, "BMP": 0.0, "EMP": 0.149, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.478621, 43.981112 ], [ -71.478604, 43.981119 ], [ -71.478563, 43.981127 ] ] } }
+]
+}

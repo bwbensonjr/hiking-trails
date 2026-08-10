@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "new-path-spur-a-1372760010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1372760010602", "TRAIL_NAME": "NEW PATH SPUR A", "TRAIL_NO": "32380A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.1077, "GIS_MILES": 0.105, "BMP": 0.0, "EMP": 0.1077, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.131592, 44.161199 ], [ -71.131441, 44.161185 ], [ -71.131345, 44.161122 ], [ -71.131248, 44.161041 ], [ -71.131118, 44.16099 ], [ -71.130979, 44.160956 ], [ -71.130864, 44.160884 ], [ -71.130824, 44.160858 ], [ -71.130751, 44.160811 ], [ -71.130606, 44.160778 ], [ -71.130475, 44.160725 ], [ -71.130342, 44.16067 ], [ -71.130215, 44.160611 ], [ -71.129994, 44.160569 ], [ -71.129713, 44.160488 ] ] } }
+]
+}

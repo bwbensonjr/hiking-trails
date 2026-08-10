@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "snows-mtn-spur-2194573010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2194573010602", "TRAIL_NAME": "SNOWS MTN SPUR", "TRAIL_NO": "32219A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0782, "GIS_MILES": 0.078, "BMP": 0.0, "EMP": 0.0782, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.482601, 43.951246 ], [ -71.482497, 43.951166 ], [ -71.482389, 43.951089 ], [ -71.48228, 43.951014 ], [ -71.482149, 43.95096 ], [ -71.482016, 43.95091 ], [ -71.481877, 43.950872 ], [ -71.481765, 43.950805 ], [ -71.481669, 43.950721 ], [ -71.481538, 43.95058 ], [ -71.48156, 43.950484 ] ] } }
+]
+}

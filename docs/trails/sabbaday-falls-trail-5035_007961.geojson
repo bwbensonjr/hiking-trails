@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "sabbaday-falls-trail-5035_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5035.007961", "TRAIL_NAME": "SABBADAY FALLS TRAIL", "TRAIL_NO": "32401A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "4", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.1049, "GIS_MILES": 0.108, "BMP": 0.0, "EMP": 0.1049, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.396487, 43.994773 ], [ -71.39638, 43.99471 ], [ -71.396268, 43.994639 ], [ -71.396223, 43.994533 ], [ -71.396164, 43.994432 ], [ -71.39607, 43.994346 ], [ -71.396058, 43.994244 ], [ -71.39614, 43.994116 ], [ -71.39615, 43.994013 ], [ -71.396247, 43.99393 ], [ -71.396308, 43.993835 ], [ -71.396236, 43.993741 ], [ -71.396196, 43.993637 ], [ -71.396314, 43.99368 ], [ -71.396434, 43.993748 ] ] } }
+]
+}

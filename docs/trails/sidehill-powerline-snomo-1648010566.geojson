@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "sidehill-powerline-snomo-1648010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1648010566", "TRAIL_NAME": "SIDEHILL POWERLINE SNOMO", "TRAIL_NO": "96737", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 2.4522, "GIS_MILES": 2.339, "BMP": 0.0, "EMP": 2.4522, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.451458, 43.851326 ], [ -71.465112, 43.856904 ], [ -71.488222, 43.855467 ], [ -71.489242, 43.855468 ], [ -71.497402, 43.853438 ], [ -71.49782, 43.85371 ] ] } }
+]
+}

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "cooley-hill-snomo-1590010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1590010566", "TRAIL_NAME": "COOLEY HILL SNOMO", "TRAIL_NO": "97352", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.4744, "GIS_MILES": 0.482, "BMP": 0.0, "EMP": 0.4744, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.821774, 44.153777 ], [ -71.820964, 44.153027 ], [ -71.818663, 44.150047 ], [ -71.815922, 44.148493 ] ] } }
+]
+}

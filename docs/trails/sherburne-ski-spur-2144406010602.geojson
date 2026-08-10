@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "sherburne-ski-spur-2144406010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2144406010602", "TRAIL_NAME": "SHERBURNE SKI SPUR", "TRAIL_NO": "31473A", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "10-12%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.086, "GIS_MILES": 0.088, "BMP": 0.0, "EMP": 0.086, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.287137, 44.259307 ], [ -71.287281, 44.259271 ], [ -71.287421, 44.259227 ], [ -71.287529, 44.25915 ], [ -71.28759, 44.25905 ], [ -71.287633, 44.258944 ], [ -71.287671, 44.258838 ], [ -71.287714, 44.258732 ], [ -71.287798, 44.258642 ], [ -71.287906, 44.258565 ], [ -71.288014, 44.258487 ], [ -71.288137, 44.258358 ] ] } }
+]
+}

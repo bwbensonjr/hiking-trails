@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "bonsai-connector-2022027010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022027010602", "TRAIL_NAME": "BONSAI CONNECTOR", "TRAIL_NO": "97527", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0213, "GIS_MILES": 0.022, "BMP": 0.0, "EMP": 0.0213, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.839093, 43.801757 ], [ -71.839093, 43.801776 ], [ -71.839089, 43.801794 ], [ -71.839091, 43.801812 ], [ -71.839071, 43.801825 ], [ -71.839051, 43.80183 ], [ -71.839011, 43.801851 ], [ -71.83898, 43.801887 ], [ -71.838969, 43.801902 ], [ -71.838953, 43.801905 ], [ -71.838925, 43.801909 ], [ -71.838897, 43.801922 ], [ -71.83888, 43.801951 ], [ -71.838857, 43.801971 ], [ -71.838845, 43.801977 ] ] } }
+]
+}

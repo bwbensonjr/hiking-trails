@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "scaur-5283_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5283.007961", "TRAIL_NAME": "SCAUR", "TRAIL_NO": "32215", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.03, "GIS_MILES": 0.031, "BMP": 0.0, "EMP": 0.03, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.496005, 43.98113 ], [ -71.496017, 43.98113 ], [ -71.496067, 43.981085 ], [ -71.496074, 43.981074 ], [ -71.496078, 43.981053 ], [ -71.49607, 43.981042 ], [ -71.496019, 43.981018 ], [ -71.496009, 43.981007 ], [ -71.496004, 43.980984 ], [ -71.496006, 43.980962 ], [ -71.496003, 43.980949 ], [ -71.495993, 43.980929 ], [ -71.495972, 43.980911 ], [ -71.495968, 43.980898 ], [ -71.495977, 43.980882 ], [ -71.495979, 43.980871 ], [ -71.495961, 43.980846 ], [ -71.495927, 43.98083 ], [ -71.495908, 43.980803 ], [ -71.495894, 43.980773 ] ] } }
+]
+}

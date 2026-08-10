@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "5-8-spur-2022002010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022002010602", "TRAIL_NAME": "5.8 SPUR", "TRAIL_NO": "97525", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.017, "GIS_MILES": 0.017, "BMP": 0.0, "EMP": 0.017, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.837942, 43.800965 ], [ -71.838001, 43.80096 ], [ -71.83805, 43.800976 ], [ -71.838076, 43.800969 ], [ -71.838084, 43.800937 ], [ -71.838096, 43.800911 ], [ -71.838112, 43.800887 ], [ -71.838145, 43.800872 ], [ -71.838184, 43.800868 ] ] } }
+]
+}

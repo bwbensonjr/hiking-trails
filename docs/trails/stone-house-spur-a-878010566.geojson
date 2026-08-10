@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "stone-house-spur-a-878010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "878010566", "TRAIL_NAME": "STONE HOUSE SPUR A", "TRAIL_NO": "31886A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.2097, "GIS_MILES": 0.194, "BMP": 0.0, "EMP": 0.2097, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -70.97864, 44.252767 ], [ -70.978427, 44.252365 ], [ -70.978334, 44.252113 ], [ -70.978336, 44.251942 ], [ -70.97848, 44.251729 ], [ -70.978719, 44.251544 ], [ -70.978871, 44.251301 ], [ -70.978922, 44.251115 ], [ -70.978876, 44.250873 ], [ -70.978928, 44.250605 ], [ -70.979051, 44.25026 ] ] } }
+]
+}

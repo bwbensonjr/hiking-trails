@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "paugus-mill-snomo-5357010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5357010566", "TRAIL_NAME": "PAUGUS MILL SNOMO", "TRAIL_NO": "96739", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.6142, "GIS_MILES": 0.648, "BMP": 0.0, "EMP": 0.6142, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.300089, 43.914346 ], [ -71.300051, 43.914496 ], [ -71.300027, 43.914531 ], [ -71.299987, 43.914884 ], [ -71.300115, 43.915136 ], [ -71.300358, 43.915634 ], [ -71.300554, 43.916221 ], [ -71.300727, 43.917057 ], [ -71.301557, 43.918887 ], [ -71.301739, 43.919745 ], [ -71.301945, 43.921152 ], [ -71.30203, 43.921676 ], [ -71.30192, 43.921914 ], [ -71.302068, 43.922152 ], [ -71.302515, 43.922561 ], [ -71.302528, 43.922622 ], [ -71.302519, 43.922646 ], [ -71.302361, 43.922855 ], [ -71.302355, 43.922863 ], [ -71.302354, 43.922864 ] ] } }
+]
+}

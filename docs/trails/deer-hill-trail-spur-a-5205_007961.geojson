@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "deer-hill-trail-spur-a-5205_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5205.007961", "TRAIL_NAME": "DEER HILL TRAIL SPUR A", "TRAIL_NO": "31855A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.1412, "GIS_MILES": 0.137, "BMP": 0.0, "EMP": 0.1412, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -70.987659, 44.228708 ], [ -70.987531, 44.228777 ], [ -70.987409, 44.228838 ], [ -70.987273, 44.228889 ], [ -70.987128, 44.228912 ], [ -70.986976, 44.228914 ], [ -70.986837, 44.228951 ], [ -70.986684, 44.228944 ], [ -70.986533, 44.228963 ], [ -70.986388, 44.228945 ], [ -70.986267, 44.228878 ], [ -70.986175, 44.228791 ], [ -70.98613, 44.228686 ], [ -70.986047, 44.228596 ], [ -70.985904, 44.228606 ], [ -70.985768, 44.228573 ], [ -70.985644, 44.22851 ], [ -70.985508, 44.228462 ], [ -70.985355, 44.228471 ], [ -70.985255, 44.228415 ] ] } }
+]
+}

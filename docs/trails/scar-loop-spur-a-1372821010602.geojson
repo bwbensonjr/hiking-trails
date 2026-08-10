@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "scar-loop-spur-a-1372821010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1372821010602", "TRAIL_NAME": "SCAR \"LOOP\" SPUR A", "TRAIL_NO": "31449A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "10-12%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.11, "GIS_MILES": 0.117, "BMP": 0.0, "EMP": 0.11, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.284225, 44.346774 ], [ -71.284251, 44.346882 ], [ -71.28438, 44.346863 ], [ -71.284505, 44.34687 ], [ -71.284559, 44.346971 ], [ -71.284652, 44.347015 ], [ -71.284745, 44.347089 ], [ -71.284876, 44.347078 ], [ -71.285018, 44.347094 ], [ -71.285151, 44.347077 ], [ -71.285242, 44.34701 ], [ -71.285243, 44.346916 ], [ -71.285389, 44.346937 ], [ -71.285402, 44.346837 ], [ -71.285374, 44.346732 ], [ -71.285417, 44.346628 ], [ -71.285617, 44.346487 ] ] } }
+]
+}

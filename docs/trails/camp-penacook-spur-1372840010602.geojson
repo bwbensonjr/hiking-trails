@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "camp-penacook-spur-1372840010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1372840010602", "TRAIL_NAME": "CAMP PENACOOK SPUR", "TRAIL_NO": "32433A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.15, "GIS_MILES": 0.136, "BMP": 0.0, "EMP": 0.15, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.266858, 43.957756 ], [ -71.266991, 43.957706 ], [ -71.267132, 43.9577 ], [ -71.267277, 43.95768 ], [ -71.267428, 43.957675 ], [ -71.267572, 43.95764 ], [ -71.267722, 43.957632 ], [ -71.267867, 43.957654 ], [ -71.268006, 43.957694 ], [ -71.268157, 43.957691 ], [ -71.268306, 43.957697 ], [ -71.26844, 43.95765 ], [ -71.26856, 43.957601 ], [ -71.268707, 43.957588 ], [ -71.268856, 43.957584 ], [ -71.269003, 43.957603 ], [ -71.269149, 43.957623 ], [ -71.26919, 43.957701 ], [ -71.269165, 43.957805 ], [ -71.269067, 43.95793 ] ] } }
+]
+}

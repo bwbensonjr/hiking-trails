@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "kennel-spur-2021984010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2021984010602", "TRAIL_NAME": "KENNEL SPUR", "TRAIL_NO": "97520", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0129, "GIS_MILES": 0.013, "BMP": 0.0, "EMP": 0.0129, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.834216, 43.803195 ], [ -71.83418, 43.80323 ], [ -71.834133, 43.803254 ], [ -71.834097, 43.803275 ], [ -71.834062, 43.803295 ], [ -71.834026, 43.80332 ] ] } }
+]
+}

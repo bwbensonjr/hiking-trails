@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "starship-enterprise-spur-2022515010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022515010602", "TRAIL_NAME": "STARSHIP ENTERPRISE SPUR", "TRAIL_NO": "97545", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.003, "GIS_MILES": 0.003, "BMP": 0.0, "EMP": 0.003, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.842616, 43.803616 ], [ -71.842628, 43.803636 ], [ -71.842655, 43.803649 ] ] } }
+]
+}

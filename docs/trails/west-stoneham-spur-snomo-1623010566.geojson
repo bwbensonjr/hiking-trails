@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "west-stoneham-spur-snomo-1623010566",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "1623010566", "TRAIL_NAME": "WEST STONEHAM SPUR SNOMO", "TRAIL_NO": "95465", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "5-8%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.2294, "GIS_MILES": 0.222, "BMP": 0.0, "EMP": 0.2294, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -70.873807, 44.276288 ], [ -70.873804, 44.276288 ], [ -70.873362, 44.276124 ], [ -70.873272, 44.276038 ], [ -70.873148, 44.275933 ], [ -70.872922, 44.275631 ], [ -70.872766, 44.275608 ], [ -70.872629, 44.275543 ], [ -70.872516, 44.275483 ], [ -70.872396, 44.275452 ], [ -70.872216, 44.275421 ], [ -70.872075, 44.275437 ], [ -70.87193, 44.275445 ], [ -70.871801, 44.275414 ], [ -70.871627, 44.275422 ], [ -70.871474, 44.275426 ], [ -70.871304, 44.275411 ], [ -70.871129, 44.275439 ], [ -70.870976, 44.275435 ], [ -70.869768, 44.275147 ] ] } }
+]
+}

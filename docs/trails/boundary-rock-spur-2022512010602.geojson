@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "boundary-rock-spur-2022512010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022512010602", "TRAIL_NAME": "BOUNDARY ROCK SPUR", "TRAIL_NO": "97542", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0217, "GIS_MILES": 0.021, "BMP": 0.0, "EMP": 0.0217, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.84493, 43.804115 ], [ -71.844878, 43.8041 ], [ -71.84484, 43.804098 ], [ -71.844796, 43.804099 ], [ -71.844765, 43.804117 ], [ -71.844728, 43.804141 ], [ -71.844686, 43.804148 ], [ -71.844658, 43.804149 ], [ -71.84462, 43.804148 ], [ -71.844582, 43.804144 ], [ -71.844549, 43.804145 ], [ -71.844523, 43.804147 ] ] } }
+]
+}

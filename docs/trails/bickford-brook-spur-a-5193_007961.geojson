@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "bickford-brook-spur-a-5193_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5193.007961", "TRAIL_NAME": "BICKFORD BROOK SPUR A", "TRAIL_NO": "31852A", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092205", "MANAGING_O": "092205", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0777, "GIS_MILES": 0.075, "BMP": 0.0, "EMP": 0.0777, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -70.986818, 44.272969 ], [ -70.986881, 44.272939 ], [ -70.986939, 44.27291 ], [ -70.987, 44.272878 ], [ -70.98706, 44.272844 ], [ -70.987129, 44.27282 ], [ -70.987198, 44.272796 ], [ -70.98727, 44.272775 ], [ -70.987331, 44.272779 ], [ -70.987403, 44.272795 ], [ -70.987472, 44.272817 ], [ -70.987549, 44.27282 ], [ -70.987621, 44.272802 ], [ -70.987692, 44.272802 ], [ -70.987767, 44.272814 ], [ -70.987836, 44.272836 ], [ -70.987898, 44.272869 ], [ -70.987965, 44.272895 ], [ -70.988035, 44.272916 ], [ -70.988107, 44.272935 ], [ -70.988235, 44.272982 ] ] } }
+]
+}

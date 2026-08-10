@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "cherry-mtn-connector-snomo-5450_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5450.007961", "TRAIL_NAME": "CHERRY MTN. CONNECTOR SNOMO", "TRAIL_NO": "97209", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.3153, "GIS_MILES": 0.32, "BMP": 0.43, "EMP": 0.7453, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.474892, 44.274727 ], [ -71.474633, 44.274868 ], [ -71.47441, 44.274966 ], [ -71.474163, 44.275043 ], [ -71.473984, 44.275128 ], [ -71.47384, 44.275282 ], [ -71.473769, 44.275442 ], [ -71.4737, 44.275642 ], [ -71.47354, 44.276053 ], [ -71.4735, 44.276159 ], [ -71.473422, 44.276369 ], [ -71.473343, 44.276599 ], [ -71.473227, 44.27677 ], [ -71.473052, 44.276941 ], [ -71.472968, 44.277058 ], [ -71.47276, 44.277343 ], [ -71.47246, 44.277593 ], [ -71.472062, 44.277839 ], [ -71.47168, 44.278013 ], [ -71.471236, 44.27815 ] ] } }
+]
+}

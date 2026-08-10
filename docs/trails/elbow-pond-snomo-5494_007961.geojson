@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "elbow-pond-snomo-5494_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5494.007961", "TRAIL_NAME": "ELBOW POND SNOMO", "TRAIL_NO": "97227", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": "SNOW", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.9424, "GIS_MILES": 0.039, "BMP": 4.358, "EMP": 5.3004, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.750236, 43.995161 ], [ -71.750238, 43.994908 ], [ -71.750244, 43.994776 ], [ -71.750284, 43.994694 ], [ -71.750343, 43.994646 ] ] } }
+]
+}

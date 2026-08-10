@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "new-wave-spur-2021979010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2021979010602", "TRAIL_NAME": "NEW WAVE SPUR", "TRAIL_NO": "97519", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0215, "GIS_MILES": 0.021, "BMP": 0.0, "EMP": 0.0215, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.834526, 43.802873 ], [ -71.834546, 43.802885 ], [ -71.834591, 43.802885 ], [ -71.834627, 43.802898 ], [ -71.83465, 43.802911 ], [ -71.83469, 43.802908 ], [ -71.834715, 43.802898 ], [ -71.834749, 43.802907 ], [ -71.834775, 43.802924 ], [ -71.834821, 43.802929 ], [ -71.834867, 43.802941 ], [ -71.834917, 43.802956 ] ] } }
+]
+}

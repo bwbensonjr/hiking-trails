@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "big-pines-path-5290_007961",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "5290.007961", "TRAIL_NAME": "BIG PINES PATH", "TRAIL_NO": "32154", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "3", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": "NATIVE MATERIAL", "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.1499, "GIS_MILES": 0.157, "BMP": 0.0, "EMP": 0.1499, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.503985, 43.969454 ], [ -71.504036, 43.969564 ], [ -71.504085, 43.969668 ], [ -71.50404, 43.969773 ], [ -71.504018, 43.969881 ], [ -71.504018, 43.969991 ], [ -71.504038, 43.9701 ], [ -71.504037, 43.970209 ], [ -71.503999, 43.970316 ], [ -71.503994, 43.970426 ], [ -71.504018, 43.970533 ], [ -71.504098, 43.970627 ], [ -71.504141, 43.970732 ], [ -71.504167, 43.97084 ], [ -71.504228, 43.97094 ], [ -71.50429, 43.971041 ], [ -71.504354, 43.97114 ], [ -71.504427, 43.971236 ], [ -71.504465, 43.971343 ], [ -71.504663, 43.971469 ] ] } }
+]
+}

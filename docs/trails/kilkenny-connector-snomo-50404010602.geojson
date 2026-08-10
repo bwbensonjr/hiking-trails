@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "kilkenny-connector-snomo-50404010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "50404010602", "TRAIL_NAME": "KILKENNY CONNECTOR SNOMO", "TRAIL_NO": "95475", "TRAIL_TYPE": "SNOW", "TRAIL_CLAS": "3", "ADMIN_ORG": "092202", "MANAGING_O": "092202", "ACCESSIBIL": "NOT ACCESSIBLE", "TRAIL_SURF": "SNOW", "TYPICAL_TR": "8-10%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": null, "BICYCLE_AC": null, "SEGMENT_LE": 0.1081, "GIS_MILES": 0.108, "BMP": 3.047, "EMP": 3.1551, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.283601, 44.520253 ], [ -71.283712, 44.52054 ], [ -71.283751, 44.520621 ], [ -71.283804, 44.520688 ], [ -71.283884, 44.52075 ], [ -71.283979, 44.520797 ], [ -71.284262, 44.520926 ], [ -71.284433, 44.521018 ], [ -71.284667, 44.521152 ], [ -71.285021, 44.521355 ] ] } }
+]
+}

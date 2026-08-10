@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "buffalo-pit-spur-2022523010602",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "TRAIL_CN": "2022523010602", "TRAIL_NAME": "BUFFALO PIT SPUR", "TRAIL_NO": "97554", "TRAIL_TYPE": "TERRA", "TRAIL_CLAS": "2", "ADMIN_ORG": "092204", "MANAGING_O": "092204", "ACCESSIBIL": null, "TRAIL_SURF": null, "TYPICAL_TR": "12-20%", "NATIONAL_T": 1, "SPECIAL_MG": null, "HIKER_PEDE": "01/01-12/31", "BICYCLE_AC": null, "SEGMENT_LE": 0.0101, "GIS_MILES": 0.01, "BMP": 0.0, "EMP": 0.0101, "N_SPANS": 1 }, "geometry": { "type": "LineString", "coordinates": [ [ -71.849819, 43.803757 ], [ -71.849768, 43.803744 ], [ -71.849731, 43.80374 ], [ -71.849701, 43.803756 ], [ -71.849665, 43.803757 ], [ -71.849633, 43.803769 ] ] } }
+]
+}
