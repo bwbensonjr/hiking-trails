@@ -86,3 +86,133 @@ tbody.addEventListener("focusin", (e) => {
   if (row) light(row.dataset.cn);
 });
 tbody.addEventListener("pointerleave", () => light(null));
+
+// --- preview map ----------------------------------------------------------
+// Leaflet is only touched once a trail is actually previewed, so the page
+// costs nothing extra until then.
+const panel = document.getElementById("map-panel");
+const mapTitle = document.getElementById("map-title");
+const mapCount = document.getElementById("map-n");
+const COLORS = ["#9c5f28", "#47788f", "#8a3324", "#4a6b2a", "#6b4c93", "#1e3a2c"];
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let map = null;
+let nextColor = 0;
+const drawn = new Map(); // cn -> {group, color, row}
+
+function ensureMap() {
+  if (map) return map;
+  map = L.map("map", {scrollWheelZoom: false});
+  const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    maxZoom: 17,
+    attribution:
+      'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' +
+      'contributors, SRTM | Style: <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
+  }).addTo(map);
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  L.control.layers({"Topographic": topo, "OpenStreetMap": osm}).addTo(map);
+  // Scroll-zoom only once the map has focus, so the page still scrolls past it.
+  map.on("focus", () => map.scrollWheelZoom.enable());
+  map.on("blur", () => map.scrollWheelZoom.disable());
+  return map;
+}
+
+function fitTo(bounds) {
+  if (bounds && bounds.isValid()) {
+    map.fitBounds(bounds, {padding: [28, 28], animate: !still, maxZoom: 15});
+  }
+}
+
+function allBounds() {
+  let b = null;
+  for (const {group} of drawn.values()) {
+    b = b ? b.extend(group.getBounds()) : L.latLngBounds(group.getBounds());
+  }
+  return b;
+}
+
+function openPanel() {
+  const wasHidden = panel.hidden;
+  panel.hidden = false;
+  ensureMap().invalidateSize();
+  if (wasHidden) {
+    panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "start"});
+    mapTitle.focus();
+  } else {
+    const r = panel.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > window.innerHeight - 80) {
+      panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "nearest"});
+    }
+  }
+}
+
+function removeTrail(cn) {
+  const entry = drawn.get(cn);
+  if (!entry) return;
+  map.removeLayer(entry.group);
+  entry.row.querySelector(".swatch")?.remove();
+  drawn.delete(cn);
+  mapCount.textContent = drawn.size;
+}
+
+async function previewTrail(row, href) {
+  const cn = row.dataset.cn;
+  openPanel();
+  if (drawn.has(cn)) {          // already shown: re-centre rather than duplicate
+    fitTo(drawn.get(cn).group.getBounds());
+    return;
+  }
+  let data;
+  try {
+    const res = await fetch(href);
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch (err) {
+    mapCount.textContent = drawn.size + " on the map (one failed to load)";
+    return;
+  }
+  const color = COLORS[nextColor++ % COLORS.length];
+  const p = data.features[0].properties;
+  // White casing under the colour keeps the line legible over topo tiles.
+  const group = L.layerGroup([
+    L.geoJSON(data, {style: {color: "#fff", weight: 7, opacity: 0.9}}),
+    L.geoJSON(data, {style: {color: color, weight: 3.5, opacity: 1}}),
+  ]).addTo(map);
+  group.getBounds = () => L.geoJSON(data).getBounds();
+  group.bindPopup(
+    '<span class="popup-name">' + p.TRAIL_NAME + "</span>" +
+    '<span class="popup-meta">' +
+    Number(p.SEGMENT_LE).toFixed(2) + " mi &middot; " +
+    (p.TRAIL_TYPE || "") + (p.TRAIL_CLAS ? " &middot; class " + p.TRAIL_CLAS : "") +
+    "<br><a href=\"" + href + '" download>Download GeoJSON</a></span>'
+  );
+  drawn.set(cn, {group, color, row});
+  mapCount.textContent = drawn.size;
+
+  const dot = document.createElement("span");
+  dot.className = "swatch";
+  dot.style.background = color;
+  dot.title = "Shown on the map. Click the name again to re-centre.";
+  row.cells[0].prepend(dot);
+
+  fitTo(drawn.size === 1 ? group.getBounds() : allBounds());
+}
+
+tbody.addEventListener("click", (e) => {
+  const link = e.target.closest(".col-name a");
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  previewTrail(link.closest("tr"), link.getAttribute("href"));
+});
+
+document.getElementById("map-clear").addEventListener("click", () => {
+  for (const cn of [...drawn.keys()]) removeTrail(cn);
+  nextColor = 0;
+});
+document.getElementById("map-close").addEventListener("click", () => {
+  panel.hidden = true;
+});

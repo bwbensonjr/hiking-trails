@@ -97,6 +97,76 @@ h1 {
   color: var(--muted);
 }
 
+/* --- preview map ---------------------------------------------------------- */
+.map-panel {
+  margin: 1.5rem 0 0;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--spruce);
+  background: var(--sheet);
+}
+.map-panel[hidden] { display: none; }
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+.map-head h2 {
+  margin: 0;
+  font: 700 0.8rem/1 "Archivo Narrow", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--spruce);
+}
+.map-head h2:focus-visible { outline: 2px solid var(--contour); outline-offset: 3px; }
+.map-count {
+  margin: 0 auto 0 0;
+  font: 400 0.75rem/1 "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+.map-head button {
+  font: 500 0.7rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--spruce);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.4rem 0.6rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.map-head button:hover { border-color: var(--contour); color: var(--contour); }
+#map {
+  height: clamp(320px, 55vh, 560px);
+  background: var(--woodland-deep);
+}
+/* Leaflet ships its own type; keep it in the page's voice. */
+.leaflet-container { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+.leaflet-popup-content { margin: 0.7rem 0.85rem; }
+.popup-name {
+  display: block;
+  font: 700 0.95rem/1.2 "Archivo Narrow", sans-serif;
+  text-transform: uppercase;
+  color: var(--spruce);
+}
+.popup-meta {
+  display: block;
+  margin-top: 0.25rem;
+  font: 400 0.75rem/1.4 "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+/* Ties a table row to its colour on the map. */
+.swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
 /* --- controls ------------------------------------------------------------ */
 main {
   max-width: 1180px;

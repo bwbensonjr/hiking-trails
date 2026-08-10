@@ -9,12 +9,20 @@ from __future__ import annotations
 import argparse
 import html
 import math
+import shutil
 from datetime import date
 from pathlib import Path
 
 import trails as T
 
 DOCS = Path("docs")
+
+# Leaflet is vendored rather than pulled from a CDN, so the published page has
+# no third-party script dependency. Committed to the repo; the build only
+# copies it into alternate --docs targets.
+VENDOR = Path("vendor/leaflet")
+VENDOR_ENTRY = VENDOR / "leaflet.js"
+LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist"
 
 # Aggressive for a thumbnail overview: about 90 m of positional slack.
 HERO_SIMPLIFY = 0.001
@@ -117,8 +125,12 @@ def table_html(rows):
             f'<td class="col-surface">{_text(r["surface"])}</td>'
             f'<td class="col-grade">{_text(r["grade"])}</td>'
             f'<td class="col-district">{_text(r["district"])}</td>'
+            # The name link previews on the map once JS loads, so the size cell
+            # is the durable way to actually fetch the file.
             f'<td class="col-size" data-size="{r["size"]}">'
-            f'{r["size"] / 1024:.1f}<span class="unit">KB</span></td>'
+            f'<a href="trails/{html.escape(r["file"])}" download '
+            f'title="Download {html.escape(r["file"])}">'
+            f'{r["size"] / 1024:.1f}<span class="unit">KB</span></a></td>'
             f"</tr>"
         )
     return (
@@ -158,6 +170,25 @@ def options(rows, key):
     )
 
 
+def ensure_vendor(docs):
+    """Make sure the target docs tree carries its own copy of Leaflet."""
+    if (docs / VENDOR_ENTRY).exists():
+        return True
+    if (DOCS / VENDOR).is_dir():
+        shutil.copytree(DOCS / VENDOR, docs / VENDOR, dirs_exist_ok=True)
+        print(f"copied vendored Leaflet into {docs / VENDOR}")
+        return True
+    print(f"WARNING: {docs / VENDOR_ENTRY} is missing, so the preview map will "
+          f"not load.\n  Fetch it with:\n"
+          f"    mkdir -p {docs / VENDOR}/images\n"
+          f"    curl -fsSL {LEAFLET_URL}/leaflet.js -o {docs / VENDOR}/leaflet.js\n"
+          f"    curl -fsSL {LEAFLET_URL}/leaflet.css -o {docs / VENDOR}/leaflet.css\n"
+          f"    for f in layers.png layers-2x.png marker-icon.png "
+          f"marker-icon-2x.png marker-shadow.png; do \\\n"
+          f"      curl -fsSL {LEAFLET_URL}/images/$f -o {docs / VENDOR}/images/$f; done")
+    return False
+
+
 def count_maine(trails):
     """Trails reaching east of the state line, for the scope note. Approximate."""
     return int((trails.geometry.bounds["maxx"] > ME_LONGITUDE).sum())
@@ -181,6 +212,7 @@ downloadable GeoJSON line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="{css}">
 </head>
 <body>
@@ -201,11 +233,22 @@ downloadable GeoJSON line.">
   <figure class="masthead-map">
     {hero}
     <figcaption>All {len(rows)} trails, simplified to {hero_verts:,} vertices.
-    <span class="hint">Hover a row to find it here.</span></figcaption>
+    <span class="hint">Hover a row to find it here.</span>
+    Click a trail name to preview it on a map.</figcaption>
   </figure>
 </header>
 
 <main>
+  <section id="map-panel" class="map-panel" hidden aria-labelledby="map-title">
+    <div class="map-head">
+      <h2 id="map-title" tabindex="-1">Preview</h2>
+      <p class="map-count"><span id="map-n">0</span> on the map</p>
+      <button type="button" id="map-clear">Clear</button>
+      <button type="button" id="map-close">Close</button>
+    </div>
+    <div id="map"></div>
+  </section>
+
   <div class="controls">
     <div class="field field-search">
       <label for="q">Search trails</label>
@@ -248,6 +291,7 @@ downloadable GeoJSON line.">
   <p>Coordinates are WGS84 at 6 decimal places, about 11&nbsp;cm. Trails with no
   linework in the source are absent.</p>
 </footer>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
@@ -351,6 +395,76 @@ h1 {
   margin-top: 0.85rem;
   font: 400 0.72rem/1.45 "IBM Plex Mono", monospace;
   color: var(--muted);
+}
+
+/* --- preview map ---------------------------------------------------------- */
+.map-panel {
+  margin: 1.5rem 0 0;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--spruce);
+  background: var(--sheet);
+}
+.map-panel[hidden] { display: none; }
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+.map-head h2 {
+  margin: 0;
+  font: 700 0.8rem/1 "Archivo Narrow", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--spruce);
+}
+.map-head h2:focus-visible { outline: 2px solid var(--contour); outline-offset: 3px; }
+.map-count {
+  margin: 0 auto 0 0;
+  font: 400 0.75rem/1 "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+.map-head button {
+  font: 500 0.7rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--spruce);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.4rem 0.6rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.map-head button:hover { border-color: var(--contour); color: var(--contour); }
+#map {
+  height: clamp(320px, 55vh, 560px);
+  background: var(--woodland-deep);
+}
+/* Leaflet ships its own type; keep it in the page's voice. */
+.leaflet-container { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+.leaflet-popup-content { margin: 0.7rem 0.85rem; }
+.popup-name {
+  display: block;
+  font: 700 0.95rem/1.2 "Archivo Narrow", sans-serif;
+  text-transform: uppercase;
+  color: var(--spruce);
+}
+.popup-meta {
+  display: block;
+  margin-top: 0.25rem;
+  font: 400 0.75rem/1.4 "IBM Plex Mono", monospace;
+  color: var(--muted);
+}
+/* Ties a table row to its colour on the map. */
+.swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  vertical-align: baseline;
 }
 
 /* --- controls ------------------------------------------------------------ */
@@ -618,6 +732,136 @@ tbody.addEventListener("focusin", (e) => {
   if (row) light(row.dataset.cn);
 });
 tbody.addEventListener("pointerleave", () => light(null));
+
+// --- preview map ----------------------------------------------------------
+// Leaflet is only touched once a trail is actually previewed, so the page
+// costs nothing extra until then.
+const panel = document.getElementById("map-panel");
+const mapTitle = document.getElementById("map-title");
+const mapCount = document.getElementById("map-n");
+const COLORS = ["#9c5f28", "#47788f", "#8a3324", "#4a6b2a", "#6b4c93", "#1e3a2c"];
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let map = null;
+let nextColor = 0;
+const drawn = new Map(); // cn -> {group, color, row}
+
+function ensureMap() {
+  if (map) return map;
+  map = L.map("map", {scrollWheelZoom: false});
+  const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    maxZoom: 17,
+    attribution:
+      'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' +
+      'contributors, SRTM | Style: <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
+  }).addTo(map);
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  L.control.layers({"Topographic": topo, "OpenStreetMap": osm}).addTo(map);
+  // Scroll-zoom only once the map has focus, so the page still scrolls past it.
+  map.on("focus", () => map.scrollWheelZoom.enable());
+  map.on("blur", () => map.scrollWheelZoom.disable());
+  return map;
+}
+
+function fitTo(bounds) {
+  if (bounds && bounds.isValid()) {
+    map.fitBounds(bounds, {padding: [28, 28], animate: !still, maxZoom: 15});
+  }
+}
+
+function allBounds() {
+  let b = null;
+  for (const {group} of drawn.values()) {
+    b = b ? b.extend(group.getBounds()) : L.latLngBounds(group.getBounds());
+  }
+  return b;
+}
+
+function openPanel() {
+  const wasHidden = panel.hidden;
+  panel.hidden = false;
+  ensureMap().invalidateSize();
+  if (wasHidden) {
+    panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "start"});
+    mapTitle.focus();
+  } else {
+    const r = panel.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > window.innerHeight - 80) {
+      panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "nearest"});
+    }
+  }
+}
+
+function removeTrail(cn) {
+  const entry = drawn.get(cn);
+  if (!entry) return;
+  map.removeLayer(entry.group);
+  entry.row.querySelector(".swatch")?.remove();
+  drawn.delete(cn);
+  mapCount.textContent = drawn.size;
+}
+
+async function previewTrail(row, href) {
+  const cn = row.dataset.cn;
+  openPanel();
+  if (drawn.has(cn)) {          // already shown: re-centre rather than duplicate
+    fitTo(drawn.get(cn).group.getBounds());
+    return;
+  }
+  let data;
+  try {
+    const res = await fetch(href);
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch (err) {
+    mapCount.textContent = drawn.size + " on the map (one failed to load)";
+    return;
+  }
+  const color = COLORS[nextColor++ % COLORS.length];
+  const p = data.features[0].properties;
+  // White casing under the colour keeps the line legible over topo tiles.
+  const group = L.layerGroup([
+    L.geoJSON(data, {style: {color: "#fff", weight: 7, opacity: 0.9}}),
+    L.geoJSON(data, {style: {color: color, weight: 3.5, opacity: 1}}),
+  ]).addTo(map);
+  group.getBounds = () => L.geoJSON(data).getBounds();
+  group.bindPopup(
+    '<span class="popup-name">' + p.TRAIL_NAME + "</span>" +
+    '<span class="popup-meta">' +
+    Number(p.SEGMENT_LE).toFixed(2) + " mi &middot; " +
+    (p.TRAIL_TYPE || "") + (p.TRAIL_CLAS ? " &middot; class " + p.TRAIL_CLAS : "") +
+    "<br><a href=\\"" + href + '" download>Download GeoJSON</a></span>'
+  );
+  drawn.set(cn, {group, color, row});
+  mapCount.textContent = drawn.size;
+
+  const dot = document.createElement("span");
+  dot.className = "swatch";
+  dot.style.background = color;
+  dot.title = "Shown on the map. Click the name again to re-centre.";
+  row.cells[0].prepend(dot);
+
+  fitTo(drawn.size === 1 ? group.getBounds() : allBounds());
+}
+
+tbody.addEventListener("click", (e) => {
+  const link = e.target.closest(".col-name a");
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  previewTrail(link.closest("tr"), link.getAttribute("href"));
+});
+
+document.getElementById("map-clear").addEventListener("click", () => {
+  for (const cn of [...drawn.keys()]) removeTrail(cn);
+  nextColor = 0;
+});
+document.getElementById("map-close").addEventListener("click", () => {
+  panel.hidden = true;
+});
 """
 
 
@@ -648,6 +892,7 @@ def main():
     args.docs.mkdir(parents=True, exist_ok=True)
     # Serve the files as-is instead of running 700 of them through Jekyll.
     (args.docs / ".nojekyll").write_text("")
+    ensure_vendor(args.docs)
     (args.docs / "style.css").write_text(STYLE)
     (args.docs / "app.js").write_text(APP_JS)
     page = render_page(trails, rows, hero, hero_verts)

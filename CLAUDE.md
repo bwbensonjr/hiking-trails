@@ -44,3 +44,9 @@ line per `TRAIL_CN`.
   (`index.html` plus `trails/*.geojson`). `--limit N` builds a small version for
   quick visual checks. GeoJSON output is treated as build-once: it is committed
   and not expected to be regenerated routinely.
+
+`docs/vendor/leaflet/` is Leaflet 1.9.4, committed rather than pulled from a
+CDN so the published page has no third-party script dependency. The build does
+not create it; it only copies it into alternate `--docs` targets, and prints
+the `curl` commands to refetch it if it goes missing. Map tiles still come from
+OpenTopoMap and OpenStreetMap at runtime, and the page loads Google Fonts.
