@@ -204,6 +204,22 @@ input[type="search"], select {
   min-height: 2.5rem;
 }
 input[type="search"] { width: 100%; }
+.map-toggle {
+  align-self: end;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.8rem;
+  font: 500 0.7rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--spruce);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.map-toggle:hover { border-color: var(--contour); color: var(--contour); }
+.map-toggle[aria-expanded="true"] { border-color: var(--spruce); }
 .tally {
   margin: 0 0 0 auto;
   font: 500 0.78rem/1 "IBM Plex Mono", monospace;

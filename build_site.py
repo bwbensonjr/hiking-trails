@@ -196,6 +196,9 @@ def count_maine(trails):
 
 def render_page(trails, rows, hero, hero_verts):
     n_maine = count_maine(trails)
+    # Lets the map open on the whole forest without fetching any geometry.
+    west, south, east, north = trails.to_crs(T.GEOJSON_CRS).total_bounds
+    extent = f"{south:.6f},{west:.6f},{north:.6f},{east:.6f}"
     total_mi = sum(r["miles"] for r in rows)
     total_kb = sum(r["size"] for r in rows) / 1024
     multi = sum(1 for r in rows if r["parts"] > 1)
@@ -246,7 +249,7 @@ downloadable GeoJSON line.">
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
     </div>
-    <div id="map"></div>
+    <div id="map" data-extent="{extent}"></div>
   </section>
 
   <div class="controls">
@@ -263,6 +266,8 @@ downloadable GeoJSON line.">
       <label for="district">District</label>
       <select id="district"><option value="">All</option>{options(rows, "district")}</select>
     </div>
+    <button type="button" id="map-toggle" class="map-toggle"
+            aria-expanded="false" aria-controls="map-panel">Show map</button>
     <p class="tally" role="status" aria-live="polite">
       <span id="shown">{len(rows)}</span> of {len(rows)} trails</p>
   </div>
@@ -504,6 +509,22 @@ input[type="search"], select {
   min-height: 2.5rem;
 }
 input[type="search"] { width: 100%; }
+.map-toggle {
+  align-self: end;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.8rem;
+  font: 500 0.7rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--spruce);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.map-toggle:hover { border-color: var(--contour); color: var(--contour); }
+.map-toggle[aria-expanded="true"] { border-color: var(--spruce); }
 .tally {
   margin: 0 0 0 auto;
   font: 500 0.78rem/1 "IBM Plex Mono", monospace;
@@ -739,6 +760,11 @@ tbody.addEventListener("pointerleave", () => light(null));
 const panel = document.getElementById("map-panel");
 const mapTitle = document.getElementById("map-title");
 const mapCount = document.getElementById("map-n");
+const mapEl = document.getElementById("map");
+const mapToggle = document.getElementById("map-toggle");
+// Bounds of every trail, baked in at build time, so the map can open on the
+// whole forest without fetching any geometry.
+const EXTENT = mapEl.dataset.extent.split(",").map(Number);
 const COLORS = ["#9c5f28", "#47788f", "#8a3324", "#4a6b2a", "#6b4c93", "#1e3a2c"];
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -773,17 +799,26 @@ function fitTo(bounds) {
   }
 }
 
+function fullExtent() {
+  return L.latLngBounds([[EXTENT[0], EXTENT[1]], [EXTENT[2], EXTENT[3]]]);
+}
+
 function allBounds() {
   let b = null;
   for (const {group} of drawn.values()) {
     b = b ? b.extend(group.getBounds()) : L.latLngBounds(group.getBounds());
   }
-  return b;
+  return b || fullExtent();
 }
 
-function openPanel() {
+// One place to open or close, so the toggle and the panel's own Close button
+// never disagree about the state.
+function setPanel(open) {
   const wasHidden = panel.hidden;
-  panel.hidden = false;
+  panel.hidden = !open;
+  mapToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  mapToggle.textContent = open ? "Hide map" : "Show map";
+  if (!open) return wasHidden;
   ensureMap().invalidateSize();
   if (wasHidden) {
     panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "start"});
@@ -794,6 +829,11 @@ function openPanel() {
       panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "nearest"});
     }
   }
+  return wasHidden;
+}
+
+function openPanel() {
+  return setPanel(true);
 }
 
 function removeTrail(cn) {
@@ -855,12 +895,23 @@ tbody.addEventListener("click", (e) => {
   previewTrail(link.closest("tr"), link.getAttribute("href"));
 });
 
+// Opens on the whole forest when nothing is drawn, otherwise on what is.
+mapToggle.addEventListener("click", () => {
+  if (panel.hidden) {
+    openPanel();
+    fitTo(allBounds());
+  } else {
+    setPanel(false);
+  }
+});
+
 document.getElementById("map-clear").addEventListener("click", () => {
   for (const cn of [...drawn.keys()]) removeTrail(cn);
   nextColor = 0;
+  fitTo(fullExtent());   // an emptied map should show the forest again
 });
 document.getElementById("map-close").addEventListener("click", () => {
-  panel.hidden = true;
+  setPanel(false);
 });
 """
 
