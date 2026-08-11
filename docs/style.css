@@ -48,7 +48,9 @@ h1 {
   text-transform: uppercase;
   color: var(--spruce);
 }
-.lede { max-width: 34ch; margin: 1rem 0 0; color: var(--muted); }
+/* No max-width: the lede should run to the same measure as the title above it,
+   which the masthead column already sets. */
+.lede { margin: 1rem 0 0; color: var(--muted); }
 .facts {
   display: flex;
   flex-wrap: wrap;

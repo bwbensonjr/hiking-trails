@@ -64,6 +64,14 @@ The table header sticks below the controls bar using a `--controls-h` custom
 property measured at runtime. Do not hardcode that offset: the bar's height
 changes as it wraps, and a fixed value leaves the header hidden behind it.
 
+`style.css`, `app.js` and `trails-index.json` are referenced with a `?v=`
+content hash. GitHub Pages serves everything with `max-age=600` and gives no
+way to override it, so without this a returning visitor can pair a fresh
+`index.html` with a ten-minute-old `app.js` — which showed up once as a
+permanently greyed-out "Selected only" button, since `disabled` is in the
+static HTML and only the script clears it. Assets must be written before
+`render_page` so their hashes can go into the URLs.
+
 `docs/vendor/leaflet/` is Leaflet 1.9.4, committed rather than pulled from a
 CDN so the published page has no third-party script dependency. The build does
 not create it; it only copies it into alternate `--docs` targets, and prints

@@ -11,16 +11,15 @@ downloadable GeoJSON line.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=a7e7522e8f">
 </head>
 <body>
 <header class="masthead">
   <div class="masthead-text">
     <p class="eyebrow">USDA Forest Service &middot; White Mountain National Forest</p>
     <h1>New Hampshire and Maine<br>National Forest Trails</h1>
-    <p class="lede">The White Mountain is the only national forest in either
-    state. Every mapped trail in it, stitched from its milepost spans into one
-    line and published as GeoJSON.</p>
+    <p class="lede">Every National Forest trail in New Hampshire and Maine as a
+    downloadable GeoJSON file.</p>
     <dl class="facts">
       <div><dt>Trails</dt><dd>696</dd></div>
       <div><dt>Miles</dt><dd>1,570</dd></div>
@@ -48,7 +47,7 @@ downloadable GeoJSON line.">
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
     </div>
-    <div id="map" data-extent="43.697565,-72.278187,44.620779,-70.794487"></div>
+    <div id="map" data-extent="43.697565,-72.278187,44.620779,-70.794487" data-index="trails-index.json?v=b8ec933cb3"></div>
   </section>
 
   <div class="controls">
@@ -98,6 +97,6 @@ downloadable GeoJSON line.">
   linework in the source are absent.</p>
 </footer>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=551d272200"></script>
 </body>
 </html>

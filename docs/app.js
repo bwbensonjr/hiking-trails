@@ -354,7 +354,8 @@ let dragStart = null;
 
 function loadIndex() {
   if (!indexPromise) {
-    indexPromise = fetch("trails-index.json")
+    // Versioned URL from the page, so it cannot go stale against this script.
+    indexPromise = fetch(mapEl.dataset.index || "trails-index.json")
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((d) => (index = d));
   }

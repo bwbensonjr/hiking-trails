@@ -7,6 +7,7 @@ docs/ folder on main to publish.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import math
@@ -209,6 +210,16 @@ def options(rows, key):
     )
 
 
+def content_tag(path):
+    """Short content hash, used to version asset URLs.
+
+    GitHub Pages serves everything with max-age=600 and no way to override it,
+    so a returning visitor can pair a fresh index.html with a ten-minute-old
+    app.js. Naming assets by content makes that mismatch a cache miss.
+    """
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
 def ensure_vendor(docs):
     """Make sure the target docs tree carries its own copy of Leaflet."""
     if (docs / VENDOR_ENTRY).exists():
@@ -233,7 +244,10 @@ def count_maine(trails):
     return int((trails.geometry.bounds["maxx"] > ME_LONGITUDE).sum())
 
 
-def render_page(trails, rows, hero, hero_verts):
+def render_page(trails, rows, hero, hero_verts, assets):
+    css = "style.css?v=" + assets["style.css"]
+    js = "app.js?v=" + assets["app.js"]
+    index_url = INDEX_FILE + "?v=" + assets[INDEX_FILE]
     n_maine = count_maine(trails)
     # Lets the map open on the whole forest without fetching any geometry.
     west, south, east, north = trails.to_crs(T.GEOJSON_CRS).total_bounds
@@ -241,7 +255,6 @@ def render_page(trails, rows, hero, hero_verts):
     total_mi = sum(r["miles"] for r in rows)
     total_kb = sum(r["size"] for r in rows) / 1024
     multi = sum(1 for r in rows if r["parts"] > 1)
-    css = (DOCS / "style.css").name
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -262,9 +275,8 @@ downloadable GeoJSON line.">
   <div class="masthead-text">
     <p class="eyebrow">USDA Forest Service &middot; White Mountain National Forest</p>
     <h1>New Hampshire and Maine<br>National Forest Trails</h1>
-    <p class="lede">The White Mountain is the only national forest in either
-    state. Every mapped trail in it, stitched from its milepost spans into one
-    line and published as GeoJSON.</p>
+    <p class="lede">Every National Forest trail in New Hampshire and Maine as a
+    downloadable GeoJSON file.</p>
     <dl class="facts">
       <div><dt>Trails</dt><dd>{len(rows)}</dd></div>
       <div><dt>Miles</dt><dd>{total_mi:,.0f}</dd></div>
@@ -292,7 +304,7 @@ downloadable GeoJSON line.">
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
     </div>
-    <div id="map" data-extent="{extent}"></div>
+    <div id="map" data-extent="{extent}" data-index="{index_url}"></div>
   </section>
 
   <div class="controls">
@@ -342,7 +354,7 @@ downloadable GeoJSON line.">
   linework in the source are absent.</p>
 </footer>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js"></script>
+<script src="{js}"></script>
 </body>
 </html>
 """
@@ -398,7 +410,9 @@ h1 {
   text-transform: uppercase;
   color: var(--spruce);
 }
-.lede { max-width: 34ch; margin: 1rem 0 0; color: var(--muted); }
+/* No max-width: the lede should run to the same measure as the title above it,
+   which the masthead column already sets. */
+.lede { margin: 1rem 0 0; color: var(--muted); }
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -1094,7 +1108,8 @@ let dragStart = null;
 
 function loadIndex() {
   if (!indexPromise) {
-    indexPromise = fetch("trails-index.json")
+    // Versioned URL from the page, so it cannot go stale against this script.
+    indexPromise = fetch(mapEl.dataset.index || "trails-index.json")
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((d) => (index = d));
   }
@@ -1268,6 +1283,11 @@ def main():
     sizes = T.write_per_trail(trails, args.docs / "trails", args.precision)
     print(f"wrote {len(sizes)} GeoJSON files to {args.docs / 'trails'}")
 
+    args.docs.mkdir(parents=True, exist_ok=True)
+    # Serve the files as-is instead of running 700 of them through Jekyll.
+    (args.docs / ".nojekyll").write_text("")
+    ensure_vendor(args.docs)
+
     hero, hero_verts = hero_svg(trails)
     print(f"hero map: {hero_verts:,} vertices, {len(hero) / 1024:.1f} KB of SVG")
 
@@ -1278,13 +1298,15 @@ def main():
           f"{len(index_json) / 1024:.1f} KB")
 
     rows = collect_rows(trails, sizes)
-    args.docs.mkdir(parents=True, exist_ok=True)
-    # Serve the files as-is instead of running 700 of them through Jekyll.
-    (args.docs / ".nojekyll").write_text("")
-    ensure_vendor(args.docs)
+    # Assets are written before the HTML that names them, so their content
+    # hashes can go into the URLs.
     (args.docs / "style.css").write_text(STYLE)
     (args.docs / "app.js").write_text(APP_JS)
-    page = render_page(trails, rows, hero, hero_verts)
+    assets = {name: content_tag(args.docs / name)
+              for name in ("style.css", "app.js", INDEX_FILE)}
+    print("asset versions: " + ", ".join(f"{k}?v={v}" for k, v in assets.items()))
+
+    page = render_page(trails, rows, hero, hero_verts, assets)
     (args.docs / "index.html").write_text(page)
     print(f"wrote {args.docs / 'index.html'} ({len(page) / 1024:.1f} KB)")
 
