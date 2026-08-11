@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import math
 import shutil
 from datetime import date
@@ -27,6 +28,13 @@ LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist"
 # Aggressive for a thumbnail overview: about 90 m of positional slack.
 HERO_SIMPLIFY = 0.001
 HERO_WIDTH = 720
+
+# Geometry index behind rectangle selection. Finer than the hero because it
+# decides membership, not appearance: about 25 m of slack, coordinates rounded
+# to 4 decimals (roughly 11 m).
+INDEX_SIMPLIFY = 0.00025
+INDEX_DECIMALS = 4
+INDEX_FILE = "trails-index.json"
 
 # The NH/ME line runs near this longitude through Evans Notch. Approximate, and
 # only used to count the crossover trails for the footer note; it is not a
@@ -84,6 +92,37 @@ def hero_svg(trails):
         f'Mountain National Forest" fill="none">{"".join(paths)}</svg>'
     )
     return markup, n_vert
+
+
+def trails_index(trails):
+    """Simplified lat/lng geometry per trail, for client-side area selection.
+
+    Each entry is {cn, b: [south, west, north, east], p: [[[lat, lng], ...]]}.
+    The bounding box is a cheap reject; the points settle whether a trail
+    actually crosses the selected rectangle rather than merely straddling it.
+    """
+    wgs84 = trails.to_crs(T.GEOJSON_CRS)
+    d = INDEX_DECIMALS
+    items, n_pts = [], 0
+    for i in range(len(wgs84)):
+        row = wgs84.iloc[i]
+        geom = row.geometry.simplify(INDEX_SIMPLIFY, preserve_topology=False)
+        parts = geom.geoms if geom.geom_type == "MultiLineString" else [geom]
+        strands = []
+        for part in parts:
+            pts = [[round(y, d), round(x, d)] for x, y in part.coords]
+            if len(pts) >= 2:
+                strands.append(pts)
+                n_pts += len(pts)
+        if not strands:
+            continue
+        west, south, east, north = row.geometry.bounds
+        items.append({
+            "cn": str(row["TRAIL_CN"]),
+            "b": [round(south, d), round(west, d), round(north, d), round(east, d)],
+            "p": strands,
+        })
+    return items, n_pts
 
 
 def _text(value):
@@ -245,7 +284,11 @@ downloadable GeoJSON line.">
   <section id="map-panel" class="map-panel" hidden aria-labelledby="map-title">
     <div class="map-head">
       <h2 id="map-title" tabindex="-1">Preview</h2>
-      <p class="map-count"><span id="map-n">0</span> on the map</p>
+      <div class="map-counts">
+        <p class="map-count"><span id="map-n">0</span> on the map</p>
+        <p class="map-area" id="map-area" hidden></p>
+      </div>
+      <button type="button" id="map-select" aria-pressed="false">Select area</button>
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
     </div>
@@ -412,8 +455,9 @@ h1 {
 .map-panel[hidden] { display: none; }
 .map-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
   padding: 0.7rem 0.85rem;
   border-bottom: 1px solid var(--rule);
 }
@@ -425,11 +469,28 @@ h1 {
   color: var(--spruce);
 }
 .map-head h2:focus-visible { outline: 2px solid var(--contour); outline-offset: 3px; }
-.map-count {
-  margin: 0 auto 0 0;
+.map-count, .map-area {
+  margin: 0;
   font: 400 0.75rem/1 "IBM Plex Mono", monospace;
   color: var(--muted);
 }
+.map-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  margin-right: auto;
+}
+.map-area { color: var(--contour); }
+.map-area[hidden] { display: none; }
+#map-select[aria-pressed="true"] {
+  color: var(--sheet);
+  background: var(--contour);
+  border-color: var(--contour);
+}
+/* Crosshair while arming, so the map reads as a drawing surface. touch-action
+   keeps a finger drag from scrolling the page instead of drawing a box. */
+.map-panel.selecting #map { cursor: crosshair; touch-action: none; }
+.map-panel.selecting .leaflet-grab { cursor: crosshair; }
 .map-head button {
   font: 500 0.7rem/1 "IBM Plex Mono", monospace;
   letter-spacing: 0.08em;
@@ -675,6 +736,9 @@ const districtSel = document.getElementById("district");
 const shown = document.getElementById("shown");
 const empty = document.querySelector(".empty");
 
+// Set of TRAIL_CN inside the drawn rectangle, or null when no area is chosen.
+let areaSet = null;
+
 function apply() {
   const term = q.value.trim().toLowerCase();
   const type = typeSel.value;
@@ -684,7 +748,8 @@ function apply() {
     const hit =
       (!term || row.dataset.search.includes(term)) &&
       (!type || row.dataset.type === type) &&
-      (!district || row.dataset.district === district);
+      (!district || row.dataset.district === district) &&
+      (!areaSet || areaSet.has(row.dataset.cn));
     row.hidden = !hit;
     if (hit) n++;
   }
@@ -790,6 +855,13 @@ function ensureMap() {
   // Scroll-zoom only once the map has focus, so the page still scrolls past it.
   map.on("focus", () => map.scrollWheelZoom.enable());
   map.on("blur", () => map.scrollWheelZoom.disable());
+  // Rectangle selection. Pointer events rather than Leaflet's mouse events, so
+  // the drag also works with a finger or a stylus. They no-op unless armed.
+  const c = map.getContainer();
+  c.addEventListener("pointerdown", onDown);
+  c.addEventListener("pointermove", onMove);
+  c.addEventListener("pointerup", onUp);
+  c.addEventListener("pointercancel", onCancel);
   return map;
 }
 
@@ -913,6 +985,170 @@ document.getElementById("map-clear").addEventListener("click", () => {
 document.getElementById("map-close").addEventListener("click", () => {
   setPanel(false);
 });
+
+// --- rectangle selection ---------------------------------------------------
+// Membership is decided against a simplified geometry index fetched once, so
+// selecting an area costs one small request instead of 696 GeoJSON files.
+const selectBtn = document.getElementById("map-select");
+const areaLabel = document.getElementById("map-area");
+
+let index = null;        // [{cn, b:[s,w,n,e], p:[[[lat,lng],...]]}]
+let indexPromise = null;
+let arming = false;
+let rect = null;         // the drawn rectangle
+let areaLayer = null;    // simplified lines of the matched trails
+let dragStart = null;
+
+function loadIndex() {
+  if (!indexPromise) {
+    indexPromise = fetch("trails-index.json")
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => (index = d));
+  }
+  return indexPromise;
+}
+
+// Liang-Barsky: true when the segment touches the axis-aligned box at all.
+// Catches trails that cross the box without putting a vertex inside it.
+function segHitsBox(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
+  let t0 = 0, t1 = 1;
+  const dx = x1 - x0, dy = y1 - y0;
+  const p = [-dx, dx, -dy, dy];
+  const qq = [x0 - xmin, xmax - x0, y0 - ymin, ymax - y0];
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) {
+      if (qq[i] < 0) return false;      // parallel and outside this edge
+    } else {
+      const r = qq[i] / p[i];
+      if (p[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+      else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+  }
+  return true;
+}
+
+function trailHitsBox(entry, s, w, n, e) {
+  const [bs, bw, bn, be] = entry.b;
+  if (bs > n || bn < s || bw > e || be < w) return false;   // cheap reject
+  for (const strand of entry.p) {
+    for (let i = 1; i < strand.length; i++) {
+      const a = strand[i - 1], b = strand[i];
+      if (segHitsBox(a[1], a[0], b[1], b[0], w, s, e, n)) return true;
+    }
+  }
+  return false;
+}
+
+function clearArea() {
+  if (rect) { map.removeLayer(rect); rect = null; }
+  if (areaLayer) { map.removeLayer(areaLayer); areaLayer = null; }
+  areaSet = null;
+  areaLabel.hidden = true;
+  selectBtn.textContent = "Select area";
+  selectBtn.setAttribute("aria-pressed", "false");
+  panel.classList.remove("selecting");
+  apply();
+}
+
+function armSelect() {
+  arming = true;
+  selectBtn.textContent = "Drag on the map";
+  selectBtn.setAttribute("aria-pressed", "true");
+  panel.classList.add("selecting");
+  map.dragging.disable();
+  loadIndex().catch(() => {
+    areaLabel.hidden = false;
+    areaLabel.textContent = "could not load the trail index";
+    disarm();
+  });
+}
+
+function disarm() {
+  arming = false;
+  panel.classList.remove("selecting");
+  map.dragging.enable();
+  if (!areaSet) {
+    selectBtn.textContent = "Select area";
+    selectBtn.setAttribute("aria-pressed", "false");
+  }
+}
+
+function applyArea(bounds) {
+  const s = bounds.getSouth(), w = bounds.getWest();
+  const n = bounds.getNorth(), e = bounds.getEast();
+  const hits = (index || []).filter((t) => trailHitsBox(t, s, w, n, e));
+  areaSet = new Set(hits.map((t) => t.cn));
+
+  if (areaLayer) map.removeLayer(areaLayer);
+  areaLayer = L.layerGroup(
+    hits.map((t) => L.polyline(t.p, {color: "#1e3a2c", weight: 2, opacity: 0.55}))
+  ).addTo(map);
+
+  areaLabel.hidden = false;
+  areaLabel.textContent = hits.length + " in the selected area";
+  selectBtn.textContent = "Clear area";
+  selectBtn.setAttribute("aria-pressed", "true");
+  apply();
+}
+
+selectBtn.addEventListener("click", () => {
+  if (areaSet || rect) return clearArea();
+  if (arming) return disarm();
+  armSelect();
+});
+
+function evLatLng(e) {
+  const r = map.getContainer().getBoundingClientRect();
+  return map.containerPointToLatLng([e.clientX - r.left, e.clientY - r.top]);
+}
+
+function onDown(e) {
+  if (!arming || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+  e.preventDefault();
+  // Keeps the drag alive if the pointer leaves the map. Throws NotFoundError
+  // for a pointer the browser is not tracking, which must not abort the drag.
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+  dragStart = evLatLng(e);
+  rect = L.rectangle(L.latLngBounds(dragStart, dragStart), {
+    color: "#9c5f28", weight: 2, dashArray: "5 4", fillOpacity: 0.08,
+  }).addTo(map);
+}
+
+function onMove(e) {
+  if (!arming || !dragStart || !rect) return;
+  e.preventDefault();
+  rect.setBounds(L.latLngBounds(dragStart, evLatLng(e)));
+}
+
+function onUp(e) {
+  if (!arming || !dragStart) return;
+  e.preventDefault();
+  const bounds = L.latLngBounds(dragStart, evLatLng(e));
+  dragStart = null;
+  disarm();
+  // A tap rather than a drag: treat it as a cancel, not an empty selection.
+  const px = map.latLngToContainerPoint.bind(map);
+  if (px(bounds.getNorthWest()).distanceTo(px(bounds.getSouthEast())) < 12) {
+    map.removeLayer(rect);
+    rect = null;
+    clearArea();
+    return;
+  }
+  applyArea(bounds);
+}
+
+function onCancel() {
+  if (!dragStart) return;
+  dragStart = null;
+  if (rect) { map.removeLayer(rect); rect = null; }
+  disarm();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (arming) { if (rect) { map.removeLayer(rect); rect = null; } dragStart = null; disarm(); }
+  else if (areaSet) clearArea();
+});
 """
 
 
@@ -938,6 +1174,12 @@ def main():
 
     hero, hero_verts = hero_svg(trails)
     print(f"hero map: {hero_verts:,} vertices, {len(hero) / 1024:.1f} KB of SVG")
+
+    index, index_pts = trails_index(trails)
+    index_json = json.dumps(index, separators=(",", ":"))
+    (args.docs / INDEX_FILE).write_text(index_json)
+    print(f"area index: {len(index)} trails, {index_pts:,} vertices, "
+          f"{len(index_json) / 1024:.1f} KB")
 
     rows = collect_rows(trails, sizes)
     args.docs.mkdir(parents=True, exist_ok=True)

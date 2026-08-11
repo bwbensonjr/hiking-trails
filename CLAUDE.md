@@ -45,6 +45,11 @@ line per `TRAIL_CN`.
   quick visual checks. GeoJSON output is treated as build-once: it is committed
   and not expected to be regenerated routinely.
 
+`docs/trails-index.json` is a build artifact: simplified lat/lng geometry plus
+a bounding box per trail (273 KB, 69 KB gzipped). It exists so rectangle
+selection can test 696 trails in the browser without fetching 5.6 MB of
+GeoJSON, and it is fetched lazily on first use rather than on page load.
+
 `docs/vendor/leaflet/` is Leaflet 1.9.4, committed rather than pulled from a
 CDN so the published page has no third-party script dependency. The build does
 not create it; it only copies it into alternate `--docs` targets, and prints

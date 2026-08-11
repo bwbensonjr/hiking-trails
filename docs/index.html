@@ -40,7 +40,11 @@ downloadable GeoJSON line.">
   <section id="map-panel" class="map-panel" hidden aria-labelledby="map-title">
     <div class="map-head">
       <h2 id="map-title" tabindex="-1">Preview</h2>
-      <p class="map-count"><span id="map-n">0</span> on the map</p>
+      <div class="map-counts">
+        <p class="map-count"><span id="map-n">0</span> on the map</p>
+        <p class="map-area" id="map-area" hidden></p>
+      </div>
+      <button type="button" id="map-select" aria-pressed="false">Select area</button>
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
     </div>
