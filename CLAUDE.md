@@ -47,8 +47,14 @@ line per `TRAIL_CN`.
 
 `docs/trails-index.json` is a build artifact: simplified lat/lng geometry plus
 a bounding box per trail (273 KB, 69 KB gzipped). It exists so rectangle
-selection can test 696 trails in the browser without fetching 5.6 MB of
-GeoJSON, and it is fetched lazily on first use rather than on page load.
+selection can test and draw 696 trails in the browser without fetching 5.6 MB
+of GeoJSON, and it is fetched lazily on first use rather than on page load.
+
+Selection has one set, fed either by clicking a trail name or by dragging a
+rectangle. Selected trails draw on the map and are marked in the table rather
+than filtered out of it. A trail selected by rectangle carries the index's
+coarse geometry; clicking its name upgrades it in place to the full-resolution
+GeoJSON, keeping its colour.
 
 `docs/vendor/leaflet/` is Leaflet 1.9.4, committed rather than pulled from a
 CDN so the published page has no third-party script dependency. The build does

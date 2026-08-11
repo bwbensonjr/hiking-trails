@@ -285,7 +285,7 @@ downloadable GeoJSON line.">
     <div class="map-head">
       <h2 id="map-title" tabindex="-1">Preview</h2>
       <div class="map-counts">
-        <p class="map-count"><span id="map-n">0</span> on the map</p>
+        <p class="map-count"><span id="map-n">0</span> selected</p>
         <p class="map-area" id="map-area" hidden></p>
       </div>
       <button type="button" id="map-select" aria-pressed="false">Select area</button>
@@ -629,6 +629,9 @@ thead button:hover { color: var(--spruce); }
 tbody tr { border-bottom: 1px solid #dde6d1; }
 tbody tr:nth-child(even) { background: #eff4e8; }
 tbody tr:hover, tbody tr:focus-within { background: var(--woodland-deep); }
+/* Selected rows are marked, not filtered, so they stay findable in place. */
+tbody tr.selected { background: #e6ecdb; box-shadow: inset 3px 0 0 var(--contour); }
+tbody tr.selected:hover { background: var(--woodland-deep); }
 td { padding: 0.5rem; vertical-align: baseline; }
 .col-name a { font-weight: 500; }
 .col-no, .col-class, .col-size { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; }
@@ -736,8 +739,7 @@ const districtSel = document.getElementById("district");
 const shown = document.getElementById("shown");
 const empty = document.querySelector(".empty");
 
-// Set of TRAIL_CN inside the drawn rectangle, or null when no area is chosen.
-let areaSet = null;
+const rowByCn = new Map(rows.map((r) => [r.dataset.cn, r]));
 
 function apply() {
   const term = q.value.trim().toLowerCase();
@@ -748,8 +750,7 @@ function apply() {
     const hit =
       (!term || row.dataset.search.includes(term)) &&
       (!type || row.dataset.type === type) &&
-      (!district || row.dataset.district === district) &&
-      (!areaSet || areaSet.has(row.dataset.cn));
+      (!district || row.dataset.district === district);
     row.hidden = !hit;
     if (hit) n++;
   }
@@ -908,20 +909,91 @@ function openPanel() {
   return setPanel(true);
 }
 
-function removeTrail(cn) {
+function esc(s) {
+  const d = document.createElement("span");
+  d.textContent = s == null ? "" : s;
+  return d.innerHTML;
+}
+
+// Popup built from the row, so a trail selected by rectangle reads the same as
+// one opened by name without needing its GeoJSON fetched.
+function popupFor(row, href) {
+  const name = row.cells[0].querySelector("a").textContent.trim();
+  const miles = Number(row.cells[2].dataset.miles).toFixed(2);
+  const type = row.cells[3].textContent.trim();
+  const klass = row.cells[4].dataset.klass;
+  return '<span class="popup-name">' + esc(name) + "</span>" +
+    '<span class="popup-meta">' + miles + " mi &middot; " + esc(type) +
+    (klass && klass !== "0" ? " &middot; class " + esc(klass) : "") +
+    '<br><a href="' + esc(href) + '" download>Download GeoJSON</a></span>';
+}
+
+function lineLayer(latlngs, color) {
+  // White casing under the colour keeps the line legible over topo tiles.
+  return L.featureGroup([
+    L.polyline(latlngs, {color: "#fff", weight: 7, opacity: 0.9}),
+    L.polyline(latlngs, {color: color, weight: 3.5, opacity: 1}),
+  ]);
+}
+
+function setCount() {
+  mapCount.textContent = drawn.size;
+}
+
+function selectTrail(row, latlngs, full) {
+  const cn = row.dataset.cn;
+  const href = row.cells[0].querySelector("a").getAttribute("href");
+  const existing = drawn.get(cn);
+  const color = existing ? existing.color : COLORS[nextColor++ % COLORS.length];
+  if (existing) map.removeLayer(existing.group);
+
+  const group = lineLayer(latlngs, color).addTo(map);
+  group.bindPopup(popupFor(row, href));
+  drawn.set(cn, {group, color, row, full: !!full});
+
+  if (!row.querySelector(".swatch")) {
+    const dot = document.createElement("span");
+    dot.className = "swatch";
+    dot.title = "Selected. Click the name again to re-centre.";
+    row.cells[0].prepend(dot);
+  }
+  row.querySelector(".swatch").style.background = color;
+  row.classList.add("selected");
+  setCount();
+  return group;
+}
+
+function deselectTrail(cn) {
   const entry = drawn.get(cn);
   if (!entry) return;
   map.removeLayer(entry.group);
   entry.row.querySelector(".swatch")?.remove();
+  entry.row.classList.remove("selected");
   drawn.delete(cn);
-  mapCount.textContent = drawn.size;
+  setCount();
 }
 
+function clearSelection() {
+  for (const cn of [...drawn.keys()]) deselectTrail(cn);
+  nextColor = 0;
+}
+
+function latLngsFromGeoJSON(data) {
+  const g = data.features[0].geometry;
+  return g.type === "LineString"
+    ? g.coordinates.map((c) => [c[1], c[0]])
+    : g.coordinates.map((part) => part.map((c) => [c[1], c[0]]));
+}
+
+// Clicking a name selects the trail at full resolution. A trail already
+// selected coarsely by rectangle is upgraded in place; one already at full
+// resolution is simply re-centred.
 async function previewTrail(row, href) {
   const cn = row.dataset.cn;
   openPanel();
-  if (drawn.has(cn)) {          // already shown: re-centre rather than duplicate
-    fitTo(drawn.get(cn).group.getBounds());
+  const existing = drawn.get(cn);
+  if (existing && existing.full) {
+    fitTo(existing.group.getBounds());
     return;
   }
   let data;
@@ -930,34 +1002,12 @@ async function previewTrail(row, href) {
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
   } catch (err) {
-    mapCount.textContent = drawn.size + " on the map (one failed to load)";
+    areaLabel.hidden = false;
+    areaLabel.textContent = "could not load that trail";
     return;
   }
-  const color = COLORS[nextColor++ % COLORS.length];
-  const p = data.features[0].properties;
-  // White casing under the colour keeps the line legible over topo tiles.
-  const group = L.layerGroup([
-    L.geoJSON(data, {style: {color: "#fff", weight: 7, opacity: 0.9}}),
-    L.geoJSON(data, {style: {color: color, weight: 3.5, opacity: 1}}),
-  ]).addTo(map);
-  group.getBounds = () => L.geoJSON(data).getBounds();
-  group.bindPopup(
-    '<span class="popup-name">' + p.TRAIL_NAME + "</span>" +
-    '<span class="popup-meta">' +
-    Number(p.SEGMENT_LE).toFixed(2) + " mi &middot; " +
-    (p.TRAIL_TYPE || "") + (p.TRAIL_CLAS ? " &middot; class " + p.TRAIL_CLAS : "") +
-    "<br><a href=\\"" + href + '" download>Download GeoJSON</a></span>'
-  );
-  drawn.set(cn, {group, color, row});
-  mapCount.textContent = drawn.size;
-
-  const dot = document.createElement("span");
-  dot.className = "swatch";
-  dot.style.background = color;
-  dot.title = "Shown on the map. Click the name again to re-centre.";
-  row.cells[0].prepend(dot);
-
-  fitTo(drawn.size === 1 ? group.getBounds() : allBounds());
+  const group = selectTrail(row, latLngsFromGeoJSON(data), true);
+  fitTo(drawn.size === 1 ? group.getBounds() : existing ? group.getBounds() : allBounds());
 }
 
 tbody.addEventListener("click", (e) => {
@@ -978,8 +1028,8 @@ mapToggle.addEventListener("click", () => {
 });
 
 document.getElementById("map-clear").addEventListener("click", () => {
-  for (const cn of [...drawn.keys()]) removeTrail(cn);
-  nextColor = 0;
+  clearSelection();
+  clearArea();
   fitTo(fullExtent());   // an emptied map should show the forest again
 });
 document.getElementById("map-close").addEventListener("click", () => {
@@ -995,8 +1045,7 @@ const areaLabel = document.getElementById("map-area");
 let index = null;        // [{cn, b:[s,w,n,e], p:[[[lat,lng],...]]}]
 let indexPromise = null;
 let arming = false;
-let rect = null;         // the drawn rectangle
-let areaLayer = null;    // simplified lines of the matched trails
+let rect = null;         // the drawn rectangle, kept as a record of the area
 let dragStart = null;
 
 function loadIndex() {
@@ -1041,16 +1090,15 @@ function trailHitsBox(entry, s, w, n, e) {
 
 function clearArea() {
   if (rect) { map.removeLayer(rect); rect = null; }
-  if (areaLayer) { map.removeLayer(areaLayer); areaLayer = null; }
-  areaSet = null;
   areaLabel.hidden = true;
   selectBtn.textContent = "Select area";
   selectBtn.setAttribute("aria-pressed", "false");
   panel.classList.remove("selecting");
-  apply();
 }
 
 function armSelect() {
+  if (rect) { map.removeLayer(rect); rect = null; }   // one box at a time
+  areaLabel.hidden = true;
   arming = true;
   selectBtn.textContent = "Drag on the map";
   selectBtn.setAttribute("aria-pressed", "true");
@@ -1067,32 +1115,35 @@ function disarm() {
   arming = false;
   panel.classList.remove("selecting");
   map.dragging.enable();
-  if (!areaSet) {
-    selectBtn.textContent = "Select area";
-    selectBtn.setAttribute("aria-pressed", "false");
-  }
+  selectBtn.textContent = "Select area";
+  selectBtn.setAttribute("aria-pressed", "false");
 }
 
+// A rectangle selects every trail it touches, adding them to the same set that
+// clicking a name feeds. Geometry comes from the index, so selecting hundreds
+// of trails costs no extra requests; any of them can be upgraded to full
+// resolution later by clicking its name.
 function applyArea(bounds) {
   const s = bounds.getSouth(), w = bounds.getWest();
   const n = bounds.getNorth(), e = bounds.getEast();
   const hits = (index || []).filter((t) => trailHitsBox(t, s, w, n, e));
-  areaSet = new Set(hits.map((t) => t.cn));
-
-  if (areaLayer) map.removeLayer(areaLayer);
-  areaLayer = L.layerGroup(
-    hits.map((t) => L.polyline(t.p, {color: "#1e3a2c", weight: 2, opacity: 0.55}))
-  ).addTo(map);
-
+  let added = 0;
+  for (const t of hits) {
+    const row = rowByCn.get(t.cn);
+    if (!row || drawn.has(t.cn)) continue;
+    selectTrail(row, t.p, false);
+    added++;
+  }
   areaLabel.hidden = false;
-  areaLabel.textContent = hits.length + " in the selected area";
-  selectBtn.textContent = "Clear area";
-  selectBtn.setAttribute("aria-pressed", "true");
-  apply();
+  areaLabel.textContent = hits.length
+    ? "+" + added + " from this area" + (added < hits.length
+        ? ", " + (hits.length - added) + " already" : "")
+    : "no trails in that area";
 }
 
+// The button is only ever "draw a box" or "stop drawing"; the box that is left
+// behind is a record of the last area, dismissed by Escape or by Clear.
 selectBtn.addEventListener("click", () => {
-  if (areaSet || rect) return clearArea();
   if (arming) return disarm();
   armSelect();
 });
@@ -1147,7 +1198,7 @@ function onCancel() {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (arming) { if (rect) { map.removeLayer(rect); rect = null; } dragStart = null; disarm(); }
-  else if (areaSet) clearArea();
+  else if (rect) clearArea();
 });
 """
 

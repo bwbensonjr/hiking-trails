@@ -281,6 +281,9 @@ thead button:hover { color: var(--spruce); }
 tbody tr { border-bottom: 1px solid #dde6d1; }
 tbody tr:nth-child(even) { background: #eff4e8; }
 tbody tr:hover, tbody tr:focus-within { background: var(--woodland-deep); }
+/* Selected rows are marked, not filtered, so they stay findable in place. */
+tbody tr.selected { background: #e6ecdb; box-shadow: inset 3px 0 0 var(--contour); }
+tbody tr.selected:hover { background: var(--woodland-deep); }
 td { padding: 0.5rem; vertical-align: baseline; }
 .col-name a { font-weight: 500; }
 .col-no, .col-class, .col-size { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; }
