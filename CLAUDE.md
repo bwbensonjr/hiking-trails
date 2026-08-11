@@ -52,9 +52,10 @@ of GeoJSON, and it is fetched lazily on first use rather than on page load.
 
 Selection has one set, fed either by clicking a trail name or by dragging a
 rectangle. Selected trails draw on the map and are marked in the table rather
-than filtered out of it. A trail selected by rectangle carries the index's
-coarse geometry; clicking its name upgrades it in place to the full-resolution
-GeoJSON, keeping its colour.
+than filtered out of it. Clicking a name toggles: it adds the trail at full
+resolution, or removes an already-selected one from both the table and the
+map. A trail selected by rectangle carries the index's coarse geometry, so
+clicking it off and on again is also how it reaches full resolution.
 
 `docs/vendor/leaflet/` is Leaflet 1.9.4, committed rather than pulled from a
 CDN so the published page has no third-party script dependency. The build does

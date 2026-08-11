@@ -276,7 +276,7 @@ downloadable GeoJSON line.">
     {hero}
     <figcaption>All {len(rows)} trails, simplified to {hero_verts:,} vertices.
     <span class="hint">Hover a row to find it here.</span>
-    Click a trail name to preview it on a map.</figcaption>
+    Click a trail name to add it to the map, and again to remove it.</figcaption>
   </figure>
 </header>
 
@@ -954,7 +954,7 @@ function selectTrail(row, latlngs, full) {
   if (!row.querySelector(".swatch")) {
     const dot = document.createElement("span");
     dot.className = "swatch";
-    dot.title = "Selected. Click the name again to re-centre.";
+    dot.title = "Selected. Click the name again to remove it.";
     row.cells[0].prepend(dot);
   }
   row.querySelector(".swatch").style.background = color;
@@ -985,17 +985,17 @@ function latLngsFromGeoJSON(data) {
     : g.coordinates.map((part) => part.map((c) => [c[1], c[0]]));
 }
 
-// Clicking a name selects the trail at full resolution. A trail already
-// selected coarsely by rectangle is upgraded in place; one already at full
-// resolution is simply re-centred.
+// Clicking a name toggles: an unselected trail is fetched at full resolution
+// and added, a selected one is dropped from both the table and the map. A
+// rectangle-selected trail therefore reaches full resolution by being clicked
+// off and on again.
 async function previewTrail(row, href) {
   const cn = row.dataset.cn;
-  openPanel();
-  const existing = drawn.get(cn);
-  if (existing && existing.full) {
-    fitTo(existing.group.getBounds());
+  if (drawn.has(cn)) {
+    deselectTrail(cn);
     return;
   }
+  openPanel();
   let data;
   try {
     const res = await fetch(href);
@@ -1007,7 +1007,7 @@ async function previewTrail(row, href) {
     return;
   }
   const group = selectTrail(row, latLngsFromGeoJSON(data), true);
-  fitTo(drawn.size === 1 ? group.getBounds() : existing ? group.getBounds() : allBounds());
+  fitTo(drawn.size === 1 ? group.getBounds() : allBounds());
 }
 
 tbody.addEventListener("click", (e) => {
