@@ -55,7 +55,14 @@ rectangle. Selected trails draw on the map and are marked in the table rather
 than filtered out of it. Clicking a name toggles: it adds the trail at full
 resolution, or removes an already-selected one from both the table and the
 map. A trail selected by rectangle carries the index's coarse geometry, so
-clicking it off and on again is also how it reaches full resolution.
+clicking it off and on again is also how it reaches full resolution. A
+"Selected only" toggle in the controls bar narrows the table to the selection
+and composes with the search, type and district filters; it is disabled when
+nothing is selected and releases itself if the selection empties.
+
+The table header sticks below the controls bar using a `--controls-h` custom
+property measured at runtime. Do not hardcode that offset: the bar's height
+changes as it wraps, and a fixed value leaves the header hidden behind it.
 
 `docs/vendor/leaflet/` is Leaflet 1.9.4, committed rather than pulled from a
 CDN so the published page has no third-party script dependency. The build does

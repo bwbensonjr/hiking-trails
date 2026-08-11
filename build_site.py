@@ -309,7 +309,9 @@ downloadable GeoJSON line.">
       <label for="district">District</label>
       <select id="district"><option value="">All</option>{options(rows, "district")}</select>
     </div>
-    <button type="button" id="map-toggle" class="map-toggle"
+    <button type="button" id="only-selected" class="bar-button"
+            aria-pressed="false" disabled>Selected only</button>
+    <button type="button" id="map-toggle" class="bar-button"
             aria-expanded="false" aria-controls="map-panel">Show map</button>
     <p class="tally" role="status" aria-live="polite">
       <span id="shown">{len(rows)}</span> of {len(rows)} trails</p>
@@ -570,7 +572,7 @@ input[type="search"], select {
   min-height: 2.5rem;
 }
 input[type="search"] { width: 100%; }
-.map-toggle {
+.bar-button {
   align-self: end;
   min-height: 2.5rem;
   padding: 0.55rem 0.8rem;
@@ -584,8 +586,14 @@ input[type="search"] { width: 100%; }
   cursor: pointer;
   white-space: nowrap;
 }
-.map-toggle:hover { border-color: var(--contour); color: var(--contour); }
-.map-toggle[aria-expanded="true"] { border-color: var(--spruce); }
+.bar-button:hover:not(:disabled) { border-color: var(--contour); color: var(--contour); }
+.bar-button[aria-expanded="true"] { border-color: var(--spruce); }
+.bar-button[aria-pressed="true"] {
+  color: var(--sheet);
+  background: var(--contour);
+  border-color: var(--contour);
+}
+.bar-button:disabled { opacity: 0.45; cursor: default; }
 .tally {
   margin: 0 0 0 auto;
   font: 500 0.78rem/1 "IBM Plex Mono", monospace;
@@ -598,7 +606,9 @@ input[type="search"] { width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 thead th {
   position: sticky;
-  top: 5.1rem;
+  /* Measured from the controls bar at runtime; a hardcoded offset goes stale
+     the moment that bar wraps to another line. */
+  top: var(--controls-h, 6rem);
   background: var(--woodland);
   padding: 0;
   text-align: left;
@@ -697,7 +707,6 @@ code { font: 400 0.92em "IBM Plex Mono", monospace; }
   .masthead { grid-template-columns: 1fr; }
   .hero-map { max-height: 34vh; margin-inline: auto; width: auto; max-width: 100%; }
   .masthead-map { margin-top: 0.5rem; }
-  thead th { top: 7.4rem; }
 }
 @media (hover: none) {
   .hint { display: none; }
@@ -740,6 +749,8 @@ const shown = document.getElementById("shown");
 const empty = document.querySelector(".empty");
 
 const rowByCn = new Map(rows.map((r) => [r.dataset.cn, r]));
+const onlyBtn = document.getElementById("only-selected");
+let onlySelected = false;
 
 function apply() {
   const term = q.value.trim().toLowerCase();
@@ -750,13 +761,32 @@ function apply() {
     const hit =
       (!term || row.dataset.search.includes(term)) &&
       (!type || row.dataset.type === type) &&
-      (!district || row.dataset.district === district);
+      (!district || row.dataset.district === district) &&
+      (!onlySelected || row.classList.contains("selected"));
     row.hidden = !hit;
     if (hit) n++;
   }
   shown.textContent = n;
   empty.hidden = n > 0;
 }
+
+// Called once per user action rather than per trail, so a rectangle selecting
+// hundreds re-filters the table once instead of hundreds of times.
+function syncSelectionUi() {
+  onlyBtn.disabled = drawn.size === 0;
+  // Leaving the filter on with nothing selected would strand an empty table.
+  if (onlySelected && drawn.size === 0) {
+    onlySelected = false;
+    onlyBtn.setAttribute("aria-pressed", "false");
+  }
+  apply();
+}
+
+onlyBtn.addEventListener("click", () => {
+  onlySelected = !onlySelected;
+  onlyBtn.setAttribute("aria-pressed", onlySelected ? "true" : "false");
+  apply();
+});
 
 const keyFor = {
   // The link text only, so the "gaps" badge stays out of the sort key.
@@ -802,6 +832,17 @@ for (const th of table.tHead.rows[0].cells) {
 q.addEventListener("input", apply);
 typeSel.addEventListener("change", apply);
 districtSel.addEventListener("change", apply);
+
+// The table header sticks directly below the controls bar, whose height changes
+// as it wraps. Measure it instead of hardcoding an offset.
+const controls = document.querySelector(".controls");
+function syncStickyOffset() {
+  const h = controls.getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--controls-h", Math.round(h) + "px");
+}
+syncStickyOffset();
+if (window.ResizeObserver) new ResizeObserver(syncStickyOffset).observe(controls);
+else window.addEventListener("resize", syncStickyOffset);
 
 // Link the table back to the hero map.
 let lit = null;
@@ -993,6 +1034,7 @@ async function previewTrail(row, href) {
   const cn = row.dataset.cn;
   if (drawn.has(cn)) {
     deselectTrail(cn);
+    syncSelectionUi();
     return;
   }
   openPanel();
@@ -1007,6 +1049,7 @@ async function previewTrail(row, href) {
     return;
   }
   const group = selectTrail(row, latLngsFromGeoJSON(data), true);
+  syncSelectionUi();
   fitTo(drawn.size === 1 ? group.getBounds() : allBounds());
 }
 
@@ -1030,6 +1073,7 @@ mapToggle.addEventListener("click", () => {
 document.getElementById("map-clear").addEventListener("click", () => {
   clearSelection();
   clearArea();
+  syncSelectionUi();
   fitTo(fullExtent());   // an emptied map should show the forest again
 });
 document.getElementById("map-close").addEventListener("click", () => {
@@ -1139,6 +1183,7 @@ function applyArea(bounds) {
     ? "+" + added + " from this area" + (added < hits.length
         ? ", " + (hits.length - added) + " already" : "")
     : "no trails in that area";
+  syncSelectionUi();
 }
 
 // The button is only ever "draw a box" or "stop drawing"; the box that is left

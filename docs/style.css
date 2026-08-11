@@ -222,7 +222,7 @@ input[type="search"], select {
   min-height: 2.5rem;
 }
 input[type="search"] { width: 100%; }
-.map-toggle {
+.bar-button {
   align-self: end;
   min-height: 2.5rem;
   padding: 0.55rem 0.8rem;
@@ -236,8 +236,14 @@ input[type="search"] { width: 100%; }
   cursor: pointer;
   white-space: nowrap;
 }
-.map-toggle:hover { border-color: var(--contour); color: var(--contour); }
-.map-toggle[aria-expanded="true"] { border-color: var(--spruce); }
+.bar-button:hover:not(:disabled) { border-color: var(--contour); color: var(--contour); }
+.bar-button[aria-expanded="true"] { border-color: var(--spruce); }
+.bar-button[aria-pressed="true"] {
+  color: var(--sheet);
+  background: var(--contour);
+  border-color: var(--contour);
+}
+.bar-button:disabled { opacity: 0.45; cursor: default; }
 .tally {
   margin: 0 0 0 auto;
   font: 500 0.78rem/1 "IBM Plex Mono", monospace;
@@ -250,7 +256,9 @@ input[type="search"] { width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 thead th {
   position: sticky;
-  top: 5.1rem;
+  /* Measured from the controls bar at runtime; a hardcoded offset goes stale
+     the moment that bar wraps to another line. */
+  top: var(--controls-h, 6rem);
   background: var(--woodland);
   padding: 0;
   text-align: left;
@@ -349,7 +357,6 @@ code { font: 400 0.92em "IBM Plex Mono", monospace; }
   .masthead { grid-template-columns: 1fr; }
   .hero-map { max-height: 34vh; margin-inline: auto; width: auto; max-width: 100%; }
   .masthead-map { margin-top: 0.5rem; }
-  thead th { top: 7.4rem; }
 }
 @media (hover: none) {
   .hint { display: none; }

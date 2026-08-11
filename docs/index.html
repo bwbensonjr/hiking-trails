@@ -65,7 +65,9 @@ downloadable GeoJSON line.">
       <label for="district">District</label>
       <select id="district"><option value="">All</option><option value="092202">092202</option><option value="092204">092204</option><option value="092205">092205</option></select>
     </div>
-    <button type="button" id="map-toggle" class="map-toggle"
+    <button type="button" id="only-selected" class="bar-button"
+            aria-pressed="false" disabled>Selected only</button>
+    <button type="button" id="map-toggle" class="bar-button"
             aria-expanded="false" aria-controls="map-panel">Show map</button>
     <p class="tally" role="status" aria-live="polite">
       <span id="shown">696</span> of 696 trails</p>

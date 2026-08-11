@@ -9,6 +9,8 @@ const shown = document.getElementById("shown");
 const empty = document.querySelector(".empty");
 
 const rowByCn = new Map(rows.map((r) => [r.dataset.cn, r]));
+const onlyBtn = document.getElementById("only-selected");
+let onlySelected = false;
 
 function apply() {
   const term = q.value.trim().toLowerCase();
@@ -19,13 +21,32 @@ function apply() {
     const hit =
       (!term || row.dataset.search.includes(term)) &&
       (!type || row.dataset.type === type) &&
-      (!district || row.dataset.district === district);
+      (!district || row.dataset.district === district) &&
+      (!onlySelected || row.classList.contains("selected"));
     row.hidden = !hit;
     if (hit) n++;
   }
   shown.textContent = n;
   empty.hidden = n > 0;
 }
+
+// Called once per user action rather than per trail, so a rectangle selecting
+// hundreds re-filters the table once instead of hundreds of times.
+function syncSelectionUi() {
+  onlyBtn.disabled = drawn.size === 0;
+  // Leaving the filter on with nothing selected would strand an empty table.
+  if (onlySelected && drawn.size === 0) {
+    onlySelected = false;
+    onlyBtn.setAttribute("aria-pressed", "false");
+  }
+  apply();
+}
+
+onlyBtn.addEventListener("click", () => {
+  onlySelected = !onlySelected;
+  onlyBtn.setAttribute("aria-pressed", onlySelected ? "true" : "false");
+  apply();
+});
 
 const keyFor = {
   // The link text only, so the "gaps" badge stays out of the sort key.
@@ -71,6 +92,17 @@ for (const th of table.tHead.rows[0].cells) {
 q.addEventListener("input", apply);
 typeSel.addEventListener("change", apply);
 districtSel.addEventListener("change", apply);
+
+// The table header sticks directly below the controls bar, whose height changes
+// as it wraps. Measure it instead of hardcoding an offset.
+const controls = document.querySelector(".controls");
+function syncStickyOffset() {
+  const h = controls.getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--controls-h", Math.round(h) + "px");
+}
+syncStickyOffset();
+if (window.ResizeObserver) new ResizeObserver(syncStickyOffset).observe(controls);
+else window.addEventListener("resize", syncStickyOffset);
 
 // Link the table back to the hero map.
 let lit = null;
@@ -262,6 +294,7 @@ async function previewTrail(row, href) {
   const cn = row.dataset.cn;
   if (drawn.has(cn)) {
     deselectTrail(cn);
+    syncSelectionUi();
     return;
   }
   openPanel();
@@ -276,6 +309,7 @@ async function previewTrail(row, href) {
     return;
   }
   const group = selectTrail(row, latLngsFromGeoJSON(data), true);
+  syncSelectionUi();
   fitTo(drawn.size === 1 ? group.getBounds() : allBounds());
 }
 
@@ -299,6 +333,7 @@ mapToggle.addEventListener("click", () => {
 document.getElementById("map-clear").addEventListener("click", () => {
   clearSelection();
   clearArea();
+  syncSelectionUi();
   fitTo(fullExtent());   // an emptied map should show the forest again
 });
 document.getElementById("map-close").addEventListener("click", () => {
@@ -408,6 +443,7 @@ function applyArea(bounds) {
     ? "+" + added + " from this area" + (added < hits.length
         ? ", " + (hits.length - added) + " already" : "")
     : "no trails in that area";
+  syncSelectionUi();
 }
 
 // The button is only ever "draw a box" or "stop drawing"; the box that is left
