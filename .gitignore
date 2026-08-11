@@ -10,3 +10,4 @@ build/
 .claude/*.local.json
 .claude/*.local.md
 CLAUDE.local.md
+.DS_Store
