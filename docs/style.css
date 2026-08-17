@@ -158,6 +158,11 @@ h1 {
   cursor: pointer;
 }
 .map-head button:hover { border-color: var(--contour); color: var(--contour); }
+.map-head button[disabled] {
+  color: var(--muted);
+  border-color: var(--rule);
+  cursor: default;
+}
 #map {
   height: clamp(320px, 55vh, 560px);
   background: var(--woodland-deep);

@@ -300,6 +300,8 @@ downloadable GeoJSON line.">
         <p class="map-count"><span id="map-n">0</span> selected</p>
         <p class="map-area" id="map-area" hidden></p>
       </div>
+      <button type="button" id="map-view"
+              title="Select every trail in the map's current view">Select view</button>
       <button type="button" id="map-select" aria-pressed="false">Select area</button>
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
@@ -520,6 +522,11 @@ h1 {
   cursor: pointer;
 }
 .map-head button:hover { border-color: var(--contour); color: var(--contour); }
+.map-head button[disabled] {
+  color: var(--muted);
+  border-color: var(--rule);
+  cursor: default;
+}
 #map {
   height: clamp(320px, 55vh, 560px);
   background: var(--woodland-deep);
@@ -1207,6 +1214,36 @@ selectBtn.addEventListener("click", () => {
   if (arming) return disarm();
   armSelect();
 });
+
+// Taking the visible map area needs no drag at all, which is what makes it work
+// on a phone: pan and pinch until the map frames the ground you care about,
+// then take it. Feeds the same set as the rectangle, so the two compose.
+const viewBtn = document.getElementById("map-view");
+
+async function selectView() {
+  if (arming) disarm();   // a framed viewport supersedes a half-drawn box
+  ensureMap();
+  const label = viewBtn.textContent;
+  viewBtn.disabled = true;
+  viewBtn.textContent = "Loading";
+  try {
+    await loadIndex();
+  } catch (err) {
+    areaLabel.hidden = false;
+    areaLabel.textContent = "could not load the trail index";
+    return;
+  } finally {
+    viewBtn.disabled = false;
+    viewBtn.textContent = label;
+  }
+  // No rectangle is drawn: the box is the frame already on screen, and one
+  // hugging the edges would only be half visible. Any leftover box from a
+  // previous drag goes, so what is outlined always matches what was taken.
+  if (rect) { map.removeLayer(rect); rect = null; }
+  applyArea(map.getBounds());
+}
+
+viewBtn.addEventListener("click", selectView);
 
 function evLatLng(e) {
   const r = map.getContainer().getBoundingClientRect();

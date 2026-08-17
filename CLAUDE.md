@@ -50,8 +50,8 @@ a bounding box per trail (273 KB, 69 KB gzipped). It exists so rectangle
 selection can test and draw 696 trails in the browser without fetching 5.6 MB
 of GeoJSON, and it is fetched lazily on first use rather than on page load.
 
-Selection has one set, fed either by clicking a trail name or by dragging a
-rectangle. Selected trails draw on the map and are marked in the table rather
+Selection has one set, fed by clicking a trail name, by dragging a rectangle,
+or by "Select view". Selected trails draw on the map and are marked in the table rather
 than filtered out of it. Clicking a name toggles: it adds the trail at full
 resolution, or removes an already-selected one from both the table and the
 map. A trail selected by rectangle carries the index's coarse geometry, so
@@ -59,6 +59,15 @@ clicking it off and on again is also how it reaches full resolution. A
 "Selected only" toggle in the controls bar narrows the table to the selection
 and composes with the search, type and district filters; it is disabled when
 nothing is selected and releases itself if the selection empties.
+
+"Select view" takes the map's current `getBounds()` through the same
+`applyArea` path as a dragged rectangle, so the two compose and either can
+follow the other. It draws no rectangle: the box is the frame already on
+screen, and one hugging the container edges would only be half visible. It also
+leaves the map where it is rather than fitting to what it selected, and it
+cancels an armed drag first. This exists because the drag is unreliable on
+iOS — pan and pinch to frame the ground, then take it, with no drag gesture
+involved. It may end up replacing the rectangle, at least on mobile.
 
 The table header sticks below the controls bar using a `--controls-h` custom
 property measured at runtime. Do not hardcode that offset: the bar's height

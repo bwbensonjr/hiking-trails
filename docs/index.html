@@ -11,7 +11,7 @@ downloadable GeoJSON line.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=a7e7522e8f">
+<link rel="stylesheet" href="style.css?v=5d002ee6f5">
 </head>
 <body>
 <header class="masthead">
@@ -43,6 +43,8 @@ downloadable GeoJSON line.">
         <p class="map-count"><span id="map-n">0</span> selected</p>
         <p class="map-area" id="map-area" hidden></p>
       </div>
+      <button type="button" id="map-view"
+              title="Select every trail in the map's current view">Select view</button>
       <button type="button" id="map-select" aria-pressed="false">Select area</button>
       <button type="button" id="map-clear">Clear</button>
       <button type="button" id="map-close">Close</button>
@@ -97,6 +99,6 @@ downloadable GeoJSON line.">
   linework in the source are absent.</p>
 </footer>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="app.js?v=551d272200"></script>
+<script src="app.js?v=bdf3ab6873"></script>
 </body>
 </html>

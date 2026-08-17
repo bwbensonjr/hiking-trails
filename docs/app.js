@@ -454,6 +454,36 @@ selectBtn.addEventListener("click", () => {
   armSelect();
 });
 
+// Taking the visible map area needs no drag at all, which is what makes it work
+// on a phone: pan and pinch until the map frames the ground you care about,
+// then take it. Feeds the same set as the rectangle, so the two compose.
+const viewBtn = document.getElementById("map-view");
+
+async function selectView() {
+  if (arming) disarm();   // a framed viewport supersedes a half-drawn box
+  ensureMap();
+  const label = viewBtn.textContent;
+  viewBtn.disabled = true;
+  viewBtn.textContent = "Loading";
+  try {
+    await loadIndex();
+  } catch (err) {
+    areaLabel.hidden = false;
+    areaLabel.textContent = "could not load the trail index";
+    return;
+  } finally {
+    viewBtn.disabled = false;
+    viewBtn.textContent = label;
+  }
+  // No rectangle is drawn: the box is the frame already on screen, and one
+  // hugging the edges would only be half visible. Any leftover box from a
+  // previous drag goes, so what is outlined always matches what was taken.
+  if (rect) { map.removeLayer(rect); rect = null; }
+  applyArea(map.getBounds());
+}
+
+viewBtn.addEventListener("click", selectView);
+
 function evLatLng(e) {
   const r = map.getContainer().getBoundingClientRect();
   return map.containerPointToLatLng([e.clientX - r.left, e.clientY - r.top]);
